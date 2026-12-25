@@ -6,7 +6,9 @@ A racing game made for Josh. One flat-out lap from home, round the roundabout, t
 
 About 1.9 km. Follow the blue line, beat your ghost, and find the five secret awards.
 
-## Play
+**[Play it](https://davidjcrawford.github.io/josh-kart/)**
+
+## Run it yourself
 
 ```bash
 npm install
@@ -14,8 +16,6 @@ npm run dev
 ```
 
 Then open the address it prints.
-
-**This repo is private, and the game isn't published.** It shows a child's name and street. See [ADR-006](kb/decisions/adr-006-private-by-default.md) before putting it online.
 
 ## Controls
 

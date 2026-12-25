@@ -1,9 +1,9 @@
 # Josh Kart
 
-Third-person three.js time-trial racer round Maia Place, Borman Road and the school in Flagstaff, Hamilton. Made for one child. Same engine as Innovation Kart. Read `spec/README.md` for what we're building and `kb/index.md` (an Open Knowledge Format v0.3 bundle) for facts and decisions.
+Third-person three.js time-trial racer round Maia Place, Borman Road and the school in Flagstaff, Hamilton. Same engine as Innovation Kart. Read `spec/README.md` for what we're building and `kb/index.md` (an Open Knowledge Format v0.3 bundle) for facts and decisions.
 
 ## Rules
-- **Private.** The game shows a child's first name and home. Don't make the repo public, turn on GitHub Pages or publish a build unless the owner says so. Never add a house number, surname or address to the game or share picture.
+- **Mind the privacy.** The game and repo are public by the owner's choice (see `kb/decisions/adr-006-public-link.md`). Never add a surname, house number, address or photo to the game, the docs or the share picture.
 - Keep `spec/` current: update it in the same change as any behaviour, tuning or look change. Tick `spec/roadmap.md`.
 - New facts/research/decisions go in `kb/` as OKF concepts (frontmatter with `type`; standard markdown links, not wikilinks; add to the directory index and `kb/log.md`).
 - Never commit satellite or Street View images (`reference/` is ignored). No real logos: shop names are jokes. No real people.

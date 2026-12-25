@@ -27,4 +27,4 @@ license: MIT
 * [ADR-002 Locked third-person camera](decisions/adr-002-locked-chase-camera.md) - The view is always behind the car.
 * [ADR-003 Joke business names](decisions/adr-003-joke-names.md) - Shop signs are made up, with no real names or logos.
 * [ADR-005 Guide line ahead of the car, cones on side roads](decisions/adr-005-guide-line-and-cones.md) - How players find the lap on real roads with many turnings.
-* [ADR-006 Private by default](decisions/adr-006-private-by-default.md) - Nothing is published without the owner's say-so.
+* [ADR-006 Public link, few personal details](decisions/adr-006-public-link.md) - Published by the owner's choice, with no surname, house number or photos.

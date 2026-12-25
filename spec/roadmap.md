@@ -7,9 +7,9 @@
 - [x] Traffic, shunting, cones, guide line, ghost and share picture
 - [x] Five secret awards
 - [x] Touch controls
+- [x] Published on GitHub Pages
 
 ## Ideas
 - [ ] Have Josh play it, then tune the speed and corners
-- [ ] Decide how Josh gets it (private build, or published)
 - [ ] Test on real phones and tablets
 - [ ] A second kart driven by the computer to race against
