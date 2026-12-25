@@ -45,7 +45,7 @@ export async function renderShareCard(frame: HTMLCanvasElement, d: ResultsData, 
   ctx.translate(56, 64);
   ctx.rotate(-0.045);
   ctx.font = `800 44px ${DISPLAY}`;
-  const title = 'Josh Kart';
+  const title = 'Flagstaff Racers';
   const tw = ctx.measureText(title).width;
   roundRect(ctx, -6, -6, tw + 52, 76, 18);
   ctx.fillStyle = C.red; ctx.fill();
@@ -123,6 +123,6 @@ export async function renderShareCard(frame: HTMLCanvasElement, d: ResultsData, 
   return new Promise((res, rej) => c.toBlob(b => (b ? res(b) : rej(new Error('toBlob failed'))), 'image/png'));
 }
 
-/** No link and no place names: the start line is somebody's home. */
+/** No link and no street names: the start line is somebody's home. */
 export const shareText = (d: ResultsData) =>
-  `${d.place === 1 ? '🏆 I won in' : '🏁 I finished a lap in'} ${fmt(d.totalTicks)} in Josh Kart! Can you beat me?`;
+  `${d.place === 1 ? '🏆 I won in' : '🏁 I finished a lap in'} ${fmt(d.totalTicks)} in Flagstaff Racers! Can you beat me?`;

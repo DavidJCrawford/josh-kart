@@ -97,7 +97,7 @@ export class UI {
       <section class="screen scrim-left" aria-label="Title">
         <div class="title">
           <span class="sticker">Maia Place, Flagstaff</span>
-          <h1 class="wordmark">Josh<span>Kart</span></h1>
+          <h1 class="wordmark">Flagstaff<span>Racers</span></h1>
           <p class="lede">Beat two rivals over one flat-out lap from home: round the roundabout, through the school car park, up to McCorquindale Drive and back along Borman Road to your own front door.</p>
           ${o.best ? `<div class="chip"><span>Your best</span><span class="display">${timeHTML(fmt(o.best.totalTicks))}</span></div>` : ''}
           ${o.awards.length ? `<div class="awards">${o.awards.map(a => `<span class="award" title="${esc(AWARDS[a].how)}">${AWARDS[a].icon} ${esc(AWARDS[a].name)}</span>`).join('')}</div>` : ''}

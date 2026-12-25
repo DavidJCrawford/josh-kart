@@ -1,7 +1,7 @@
 ---
 okf_version: "0.3"
-title: Josh Kart knowledge base
-description: Facts and decisions behind Josh Kart. Read it before changing the game or the specs.
+title: Flagstaff Racers knowledge base
+description: Facts and decisions behind Flagstaff Racers. Read it before changing the game or the specs.
 license: MIT
 ---
 

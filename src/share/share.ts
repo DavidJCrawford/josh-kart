@@ -10,7 +10,7 @@ export function canNativeShare(file: File) {
 
 export async function nativeShare(file: File, text: string): Promise<string> {
   try {
-    await navigator.share({ files: [file], text, title: 'Josh Kart' });
+    await navigator.share({ files: [file], text, title: 'Flagstaff Racers' });
     return 'Shared!';
   } catch (e) {
     if ((e as DOMException).name === 'AbortError') return '';
@@ -40,6 +40,6 @@ export function openWhatsApp(blob: Blob, name: string, text: string): string {
 
 export function openEmail(blob: Blob, name: string, text: string): string {
   savePicture(blob, name);
-  location.href = `mailto:?subject=${encodeURIComponent('Beat my Josh Kart time!')}&body=${encodeURIComponent(text)}`;
+  location.href = `mailto:?subject=${encodeURIComponent('Beat my Flagstaff Racers time!')}&body=${encodeURIComponent(text)}`;
   return 'Picture saved. Attach it to your email.';
 }

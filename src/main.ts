@@ -259,7 +259,7 @@ async function openShare() {
   if (!lastResults || !frameCopy) return;
   const d = lastResults;
   const blob = await renderShareCard(frameCopy, d, hex(kartById(profile.kart).body));
-  const name = `josh-kart-${fmt(d.totalTicks).replace(/[:.]/g, '-')}.png`;
+  const name = `flagstaff-racers-${fmt(d.totalTicks).replace(/[:.]/g, '-')}.png`;
   const file = fileFor(blob, name);
   const text = shareText(d);
   if (shareUrl) URL.revokeObjectURL(shareUrl);

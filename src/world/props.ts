@@ -102,7 +102,7 @@ export function buildArch(track: Track, b: Builder, s: Signs) {
   const q = track.samples[track.start], h = Math.atan2(q.tz, q.tx), rx = -q.tz, rz = q.tx, W = q.halfWidth + 0.9;
   for (const k of [-1, 1]) { const x = q.x + rx * W * k, z = q.z + rz * W * k; b.box(x, 0, z, 0.32, 6.3, 0.32, h, 0x1d2547, PAT.gloss); b.box(x, 0, z, 0.55, 0.5, 0.55, h, 0xe9e6dc, PAT.concrete); }
   b.box(q.x, 5.1, q.z, 0.26, 1.45, W + 0.3, h, 0x1d2547, PAT.gloss);
-  s.add({ bg: '#e0402f', fg: '#ffffff', text: 'JOSH KART', border: '#ffffff' }, q.x - q.tx * 0.3, 5.82, q.z - q.tz * 0.3, h + Math.PI, W * 1.75, 1.25);
+  s.add({ bg: '#e0402f', fg: '#ffffff', text: 'FLAGSTAFF RACERS', border: '#ffffff' }, q.x - q.tx * 0.3, 5.82, q.z - q.tz * 0.3, h + Math.PI, W * 1.75, 1.25);
   s.add({ bg: '#1d2547', fg: '#fbd94a', text: 'FINISH', draw: (g, w, hh) => { const n = 26, c = w / n; for (let i = 0; i < n; i++) for (let j = 0; j < Math.ceil(hh / c); j++) { g.fillStyle = (i + j) % 2 ? '#1d2547' : '#ffffff'; g.fillRect(i * c, j * c, c + 1, c + 1); } g.fillStyle = '#1d2547'; g.fillRect(w * 0.3, 0, w * 0.4, hh); g.fillStyle = '#fbd94a'; g.font = `800 ${hh * 0.72}px 'Bricolage Grotesque Variable', sans-serif`; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText('FINISH', w / 2, hh * 0.54); } }, q.x + q.tx * 0.3, 5.82, q.z + q.tz * 0.3, h, W * 1.75, 1.25);
   // chequered line
   for (let i = 0; i < 2; i++) for (let k = 0; k < Math.round(q.halfWidth * 2 / 0.6); k++) { const t = -q.halfWidth + 0.3 + k * 0.6, a = (i - 0.5) * 0.6; b.box(q.x + q.tx * a + rx * t, 0, q.z + q.tz * a + rz * t, 0.3, 0.02, 0.3, h, (i + k) % 2 ? 0x17181c : 0xf4f3ee); }

@@ -29,7 +29,7 @@ Target 60 fps on an M-series MacBook. `game/quality.ts` moves the pixel ratio be
 See the `?test` hooks in `CLAUDE.md`.
 
 ## Deploy
-Pushing `main` builds and publishes to GitHub Pages at `/josh-kart/`. The build uses relative paths, so `dist/` works from any web server. See [ADR-006](../kb/decisions/adr-006-public-link.md).
+Pushing `main` builds and publishes to GitHub Pages at `/flagstaff-racers/`. The build uses relative paths, so `dist/` works from any web server. See [ADR-006](../kb/decisions/adr-006-public-link.md).
 
 ## Cars
 The kart and all cars are generated in `src/cars/`: `shape.ts` (lofts and small parts), `skin.ts` (painted detail), `material.ts` (paint, reflections, brake lights), `wheels.ts`, `road.ts` (shared road-car body), `kart.ts` (the player's kart and driver), `electric.ts` and `everyday.ts` (hatch, SUV, ute, van, sedan, electric). `game/kart-model.ts` assembles the player's kart and the ghost; `world/cars.ts` places parked cars and traffic. The real cars they follow are listed in [Car models](../kb/tech/car-models.md).

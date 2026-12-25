@@ -1,4 +1,4 @@
-# Josh Kart specification
+# Flagstaff Racers specification
 
 The living spec. Update it in the same commit as any change to behaviour, tuning or look. Facts and decisions live in [`/kb`](../kb/index.md).
 

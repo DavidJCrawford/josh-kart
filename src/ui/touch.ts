@@ -140,7 +140,7 @@ export function rotatePrompt() {
   const device = Math.min(screen.width, screen.height) >= 600 ? 'tablet' : 'phone';
   const el = document.createElement('div');
   el.className = 'rotate';
-  el.innerHTML = `<div class="rotate-card"><div class="rotate-phone" aria-hidden="true"></div><h2>Turn your ${device} sideways</h2><p>Josh Kart plays in landscape.</p></div>`;
+  el.innerHTML = `<div class="rotate-card"><div class="rotate-phone" aria-hidden="true"></div><h2>Turn your ${device} sideways</h2><p>Flagstaff Racers is played in landscape.</p></div>`;
   document.body.append(el);
 }
 

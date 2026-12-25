@@ -1,4 +1,4 @@
-# Josh Kart
+# Flagstaff Racers
 
 Third-person three.js time-trial racer round Maia Place, Borman Road and the school in Flagstaff, Hamilton. Same engine as Innovation Kart. Read `spec/README.md` for what we're building and `kb/index.md` (an Open Knowledge Format v0.3 bundle) for facts and decisions.
 

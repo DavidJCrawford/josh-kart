@@ -1,4 +1,4 @@
-# Josh Kart 🏁
+# Flagstaff Racers 🏁
 
 A racing game made for Josh. Race two rivals over one flat-out lap from home, round the roundabout, through the school car park and back again, on real streets in Flagstaff, Hamilton.
 
@@ -6,7 +6,7 @@ A racing game made for Josh. Race two rivals over one flat-out lap from home, ro
 
 About 1.9 km. Follow the blue line, fire energy balls, beat your ghost, and find the five secret awards.
 
-**[Play it](https://davidjcrawford.github.io/josh-kart/)**
+**[Play it](https://davidjcrawford.github.io/flagstaff-racers/)**
 
 ## Run it yourself
 
