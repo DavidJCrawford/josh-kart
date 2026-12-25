@@ -28,7 +28,10 @@ export interface ResultsData {
   previousBest: number | null;
   /** awards earned during this race */
   awards: AwardId[];
+  /** 1 to 3 */
+  place: number;
 }
+export const ORDINAL = ['', '1st', '2nd', '3rd'];
 
 export class UI {
   readonly root = document.getElementById('ui')!;
@@ -95,7 +98,7 @@ export class UI {
         <div class="title">
           <span class="sticker">Maia Place, Flagstaff</span>
           <h1 class="wordmark">Josh<span>Kart</span></h1>
-          <p class="lede">One flat-out lap from home: round the roundabout, through the school car park, up to McCorquindale Drive and back along Borman Road to your own front door.</p>
+          <p class="lede">Beat two rivals over one flat-out lap from home: round the roundabout, through the school car park, up to McCorquindale Drive and back along Borman Road to your own front door.</p>
           ${o.best ? `<div class="chip"><span>Your best</span><span class="display">${timeHTML(fmt(o.best.totalTicks))}</span></div>` : ''}
           ${o.awards.length ? `<div class="awards">${o.awards.map(a => `<span class="award" title="${esc(AWARDS[a].how)}">${AWARDS[a].icon} ${esc(AWARDS[a].name)}</span>`).join('')}</div>` : ''}
           <div class="actions">
@@ -169,11 +172,13 @@ export class UI {
             <tr><td>Brake and reverse</td><td><kbd>↓</kbd> or <kbd>S</kbd> · <kbd>LT</kbd> / <kbd>B</kbd></td></tr>
             <tr><td>Steer</td><td><kbd>←</kbd> <kbd>→</kbd> or <kbd>A</kbd> <kbd>D</kbd> · left stick</td></tr>
             <tr><td>Drift</td><td>Hold <kbd>Space</kbd> · <kbd>RB</kbd> / <kbd>X</kbd></td></tr>
+            <tr><td>Use a chilli</td><td><kbd>E</kbd> or <kbd>Enter</kbd> · <kbd>LB</kbd> · the 🌶️ button</td></tr>
             <tr><td>Back on track</td><td><kbd>R</kbd> · <kbd>Y</kbd></td></tr>
             <tr><td>Pause</td><td><kbd>Esc</kbd> · <kbd>Start</kbd></td></tr>
             <tr><td>Restart the race</td><td><kbd>Backspace</kbd> · <kbd>Select</kbd> · or the Restart button</td></tr>
           </table>
           <p><strong>Mini-turbo:</strong> hold drift through a corner while steering into it. Sparks turn blue, then orange. Let go for a boost.</p>
+          <p><strong>Boosts:</strong> drive over the orange arrows for a burst of speed. Presents hold chillies: more of them the further back you are. Or tuck in behind another kart for a second to catch its slipstream.</p>
           <p><strong>Perfect start:</strong> press drive just as the third light comes on.</p>
           <p><strong>Where to go:</strong> follow the blue line. Roads closed off with cones are not part of the lap.</p>
           <p>One lap, about 2 km, starting and finishing at the end of Maia Place. Keep to the road: grass is slow, slower cars keep left, and the clock only counts if you follow the route. There are five secret awards to find.</p>
@@ -212,7 +217,7 @@ export class UI {
           ${d.newBestRace ? '<div class="pb">New personal best!</div>' : ''}
           <div class="inner">
             <div>
-              <h2 style="margin:0 0 var(--s2);font-size:28px">Finished!</h2>
+              <h2 style="margin:0 0 var(--s2);font-size:28px">${d.place === 1 ? '🏆 You won!' : `You came ${ORDINAL[d.place]}`}</h2>
               <div class="display total">${timeHTML(fmt(d.totalTicks))}</div>
               <div class="who">${esc(d.nickname || 'Driver')} · ${esc(d.kartName)}${diff != null && !d.newBestRace ? (diff === 0 ? ' · equal to your best!' : ` · ${(diff / 120).toFixed(3)} s off your best`) : ''}</div>
             </div>
@@ -277,8 +282,9 @@ export class Hud {
   private lapEl: HTMLElement; private placeEl: HTMLElement; private timeEl: HTMLElement; private bestEl: HTMLElement; private deltaEl: HTMLElement;
   private speedBar: HTMLElement; private speedFill: HTMLElement; private speedNum: HTMLElement;
   private bigEl: HTMLElement; private bannerEl: HTMLElement;
+  private standEl: HTMLElement; private heldEl: HTMLElement;
   private mini: HTMLCanvasElement; private miniCtx: CanvasRenderingContext2D; private miniBase: HTMLCanvasElement;
-  private last = { time: '', lap: '', speed: -1, cls: '' };
+  private last = { time: '', lap: '', speed: -1, cls: '', standing: 0, held: 0 };
   private bannerTimer = 0; private bigTimer = 0; private deltaTimer = 0;
   private toMini: (x: number, z: number) => [number, number];
 
@@ -289,7 +295,7 @@ export class Hud {
         <div class="tc"><div class="cap">Time</div><div class="outline cur"></div><div class="deltawrap"></div></div>
         <div class="tr best"><div class="cap">Best</div><div class="bestv"></div></div>
         <div class="bl"><canvas class="minimap" width="380" height="300"></canvas></div>
-        <div class="br"><div class="speed-num"><span class="sn">0</span> <small>km/h</small></div><div class="speed"><i></i></div></div>
+        <div class="br"><div class="standing"></div><div class="held" hidden></div><div class="speed-num"><span class="sn">0</span> <small>km/h</small></div><div class="speed"><i></i></div></div>
         <div class="big" hidden></div>
         <div class="banner" hidden></div>
       </div>`);
@@ -308,6 +314,7 @@ export class Hud {
     this.speedNum = this.el.querySelector('.sn')!;
     this.bigEl = this.el.querySelector('.big')!;
     this.bannerEl = this.el.querySelector('.banner')!;
+    this.standEl = this.el.querySelector('.standing')!; this.heldEl = this.el.querySelector('.held')!;
     this.mini = this.el.querySelector('.minimap')!;
     this.miniCtx = this.mini.getContext('2d')!;
 
@@ -332,7 +339,9 @@ export class Hud {
   }
   private kartColor: string;
 
-  update(o: { fraction: number; place: string; ticks: number; best: number | null; progress: number; speed: number; charge: number; boosting: boolean; kart: { x: number; z: number }; ghost: { x: number; z: number } | null }) {
+  update(o: { fraction: number; place: string; ticks: number; best: number | null; progress: number; speed: number; charge: number; boosting: boolean; kart: { x: number; z: number }; ghost: { x: number; z: number } | null; rivals: { x: number; z: number; color: string }[]; standing: number; chillies: number }) {
+    if (this.last.standing !== o.standing) { this.standEl.innerHTML = `${o.standing}<small>${ORDINAL[o.standing].slice(1)}</small>`; this.standEl.className = `standing p${o.standing}`; this.last.standing = o.standing; }
+    if (this.last.held !== o.chillies) { this.heldEl.hidden = !o.chillies; this.heldEl.innerHTML = `${'🌶️'.repeat(o.chillies)} <span class="key">E</span>`; this.last.held = o.chillies; }
     const lap = `${Math.floor(o.fraction * 100)}<small>%</small>`;
     if (this.placeEl.textContent !== o.place) this.placeEl.textContent = o.place;
     if (lap !== this.last.lap) { this.lapEl.innerHTML = lap; this.last.lap = lap; }
@@ -341,7 +350,7 @@ export class Hud {
     const b = o.best != null ? fmt(o.best) : 'none yet';
     if (this.bestEl.dataset.v !== b) { if (o.best != null) this.bestEl.innerHTML = timeHTML(b); else this.bestEl.textContent = b; this.bestEl.dataset.v = b; }
     const kmh = Math.round(o.speed * 3.6);
-    if (kmh !== this.last.speed) { this.speedNum.textContent = String(kmh); this.speedFill.style.width = `${Math.min(100, (o.speed / 40) * 100)}%`; this.last.speed = kmh; }
+    if (kmh !== this.last.speed) { this.speedNum.textContent = String(kmh); this.speedFill.style.width = `${Math.min(100, (o.speed / 58) * 100)}%`; this.last.speed = kmh; }
     const cls = `speed${o.boosting ? ' boost' : o.charge === 2 ? ' c2' : o.charge === 1 ? ' c1' : ''}`;
     if (cls !== this.last.cls) { this.speedBar.className = cls; this.last.cls = cls; }
 
@@ -356,6 +365,7 @@ export class Hud {
       const [gx, gy] = this.toMini(o.ghost.x, o.ghost.z);
       c.beginPath(); c.arc(gx, gy, 9, 0, Math.PI * 2); c.strokeStyle = '#1d2547'; c.lineWidth = 7; c.stroke(); c.strokeStyle = '#f7f8fb'; c.lineWidth = 3; c.stroke();
     }
+    for (const r of o.rivals) { const [x, y] = this.toMini(r.x, r.z); c.beginPath(); c.arc(x, y, 9, 0, Math.PI * 2); c.fillStyle = r.color; c.fill(); c.strokeStyle = '#1d2547'; c.lineWidth = 4; c.stroke(); }
     const [kx, ky] = this.toMini(o.kart.x, o.kart.z);
     c.beginPath(); c.arc(kx, ky, 11, 0, Math.PI * 2); c.fillStyle = this.kartColor; c.fill(); c.strokeStyle = '#1d2547'; c.lineWidth = 5; c.stroke();
   }

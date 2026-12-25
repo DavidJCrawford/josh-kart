@@ -133,7 +133,7 @@ export class Traffic {
     const off = Math.atan2(Math.sin(c.h - l.h), Math.cos(c.h - l.h));
     if ((away < 0.7 && Math.abs(off) < 0.3) || c.rest > 9) { c.mode = 'lane'; c.ox = c.x - l.x; c.oz = c.z - l.z; c.oh = off; }
   }
-  step(dt: number, kart: Kart) {
+  step(dt: number, karts: Kart[]) {
     for (const c of this.cars) {
       if (c.mode === 'knocked') {
         if (c.loose) { c.rest = 0; continue; }
@@ -144,7 +144,7 @@ export class Traffic {
       let want = Math.min(c.mode === 'returning' ? 5 : c.cruise, k > 0.05 ? 5 : k > 0.025 ? 7 : 99);
       const cx = Math.cos(c.h), cz = Math.sin(c.h);
       const near = (x: number, z: number) => { const ox = x - c.x, oz = z - c.z, f = ox * cx + oz * cz; return f > 0 && f < 10 && Math.abs(-ox * cz + oz * cx) < 1.8; };
-      let stop = near(kart.x, kart.z);
+      let stop = karts.some(k => near(k.x, k.z));
       for (const o of this.cars) if (o !== c && near(o.x, o.z)) stop = true;
       if (stop && c.blocked < 5) { want = 0; c.blocked += dt; } else if (!stop) c.blocked = Math.max(0, c.blocked - dt);
       c.v += Math.max(-9 * dt, Math.min(3 * dt, want - c.v));

@@ -101,6 +101,12 @@ kbd { display: inline-block; min-width: 26px; text-align: center; font: 700 13px
 .speed.c1 > i { background: var(--blue); }
 .speed.c2 > i { background: var(--orange); }
 .speed.boost > i { background: var(--yellow); }
+.standing { text-align: right; font-size: 92px; line-height: 0.85; paint-order: stroke fill; -webkit-text-stroke: 9px var(--ink); }
+.standing small { font-size: 38px; vertical-align: super; -webkit-text-stroke: 7px var(--ink); }
+.standing.p1 { color: var(--yellow); }
+.held { width: max-content; margin: var(--s2) 0 var(--s2) auto; padding: 4px 12px; border: var(--outline); border-radius: 14px; background: var(--paper); color: var(--ink); font-size: 30px; line-height: 1.2; animation: pop-in 260ms var(--ease-pop) both; }
+.held[hidden] { display: none; }
+.held .key { font: 800 14px var(--font-ui); border: 2px solid currentColor; border-radius: 5px; padding: 1px 6px; vertical-align: middle; }
 .speed-num { text-align: right; font-size: 36px; line-height: 1; margin-bottom: var(--s2); paint-order: stroke fill; -webkit-text-stroke: 6px var(--ink); }
 .speed-num small { font-size: 16px; font-family: var(--font-ui); -webkit-text-stroke: 4px var(--ink); }
 
@@ -197,6 +203,8 @@ html.touch .field { font-size: max(16px, 1em); }
 .tbtn.brake.on { background: var(--red); }
 .tbtn.drift { grid-column: 1; grid-row: 1; width: min(20vh, 76px); height: min(20vh, 76px); background: oklch(88% 0.15 95 / 0.9); }
 .tbtn.drift.on { background: var(--yellow); }
+.tbtn.item { position: absolute; right: 0; bottom: calc(100% + 12px); min-width: min(20vh, 76px); height: min(17vh, 64px); padding: 0 12px; border-radius: 999px; background: var(--paper); font-size: 26px; }
+.tbtn.item[hidden] { display: none; }
 .tmenu { position: absolute; right: calc(var(--safe-r) + 18px); top: 86px; display: flex; gap: 8px; }
 .tsmall { appearance: none; height: 34px; padding: 0 12px; border-radius: 999px; border: 3px solid var(--ink); background: var(--paper); color: var(--ink); font: 800 14px var(--font-display); font-stretch: 90%; box-shadow: 0 3px 0 var(--ink); -webkit-tap-highlight-color: transparent; }
 .tsmall:active { transform: translateY(2px); box-shadow: 0 1px 0 var(--ink); }
@@ -284,3 +292,8 @@ html.touch .hud .speed-num { text-align: center; font-size: 26px; }
 #loading { position: fixed; inset: 0; z-index: 20; display: grid; place-content: center; gap: 8px; text-align: center; background: var(--ink); color: var(--paper); font: 600 17px 'Figtree Variable', system-ui, sans-serif; }
 #loading strong { font: 800 44px 'Bricolage Grotesque Variable', 'Arial Black', sans-serif; letter-spacing: -0.02em; }
 .laps li small { font-weight: 600; opacity: .75; margin-left: 6px; }
+
+/* touch: the standing sits beside the lap percentage's side of the speedometer, and the chilli button replaces the key hint */
+html.touch .hud .held { display: none; }
+html.touch .hud .standing { text-align: center; font-size: 48px; margin-bottom: 4px; }
+html.touch .hud .standing small { font-size: 22px; }

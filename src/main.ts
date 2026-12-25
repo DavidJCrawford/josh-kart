@@ -10,8 +10,10 @@ import { placeAt } from './game/places';
 import { Quests } from './game/quests';
 import { TouchControls, goFullscreenLandscape, isTouchDevice, rotatePrompt } from './ui/touch';
 import { DT, Kart, type Controls } from './game/physics';
-import { brakeGlow, makeKart, kartById, type KartView } from './game/kart-model';
+import { brakeGlow, makeKart, kartById, KARTS, type KartView } from './game/kart-model';
 import { Particles, SkidMarks } from './game/effects';
+import { Boosts, CHILLI, type Racer } from './game/boosts';
+import { bumpKarts, follow, GRID, Rival } from './game/rivals';
 import { Cones } from './game/cones';
 import { Shunt } from './game/shunt';
 import { GuideLine } from './world/guide';
@@ -53,7 +55,8 @@ const colliders = new Colliders();
 const cones = new Cones(track, masks, colliders);
 const shunt = new Shunt(colliders, world.parked.cars, traffic.cars);
 const guide = new GuideLine(track);
-scene.add(cones.mesh, guide.mesh);
+const boosts = new Boosts(track);
+scene.add(cones.mesh, guide.mesh, boosts.group);
 const rig = new ChaseCamera(innerWidth / innerHeight, masks);
 const particles = new Particles();
 const skids = new SkidMarks();
@@ -87,11 +90,17 @@ function award(id: AwardId) {
   hud?.big(AWARDS[id].name, true, 1900);
   hud?.banner(AWARD_LINES[id], false, 3000);
 }
-function resetSideQuests() { quests.reset(); raceAwards = []; shownHint = ''; carryIceCream(false); shunt.reset(); traffic.reset(); cones.reset(); }
+function resetSideQuests() { quests.reset(); raceAwards = []; shownHint = ''; carryIceCream(false); shunt.reset(); traffic.reset(); cones.reset(); boosts.reset(); me.chillies = 0; rivals.forEach(r => r.reset()); }
 sfx.setMuted(profile.muted);
 
 const kart = new Kart();
 const quests = new Quests(kart, award);
+/** the other two karts, and everyone in the race */
+const rivals = [new Rival(0, track), new Rival(1, track)];
+const me: Racer = { kart, chillies: 0 };
+const racers: Racer[] = [me, ...rivals], allKarts = racers.map(r => r.kart);
+let rivalViews: KartView[] = [];
+let rivalStyles = KARTS.slice(1, 3);
 let kartView: KartView;
 let ghostView: KartView;
 let builtFor = '';
@@ -107,11 +116,16 @@ function buildKartViews() {
   ghostView = makeKart(style, true);
   ghostView.root.visible = false;
   scene.add(kartView.root, ghostView.root);
+  // two rivals in colours that are easy to tell from the player's
+  rivalStyles = ['splash', 'pickle', 'sunny'].filter(id => id !== k).slice(0, 2).map(kartById);
+  for (const v of rivalViews) { scene.remove(v.root); v.dispose(); }
+  rivalViews = rivalStyles.map(s => makeKart(s, false, 512));
+  scene.add(...rivalViews.map(v => v.root));
 }
 buildKartViews();
 
 const gridPose = () => {
-  const s = track.samples[track.start - 8];
+  const s = track.samples[track.start - GRID.player[0]];
   return { x: s.x, z: s.z, heading: Math.atan2(s.tz, s.tx) };
 };
 { const p = gridPose(); kart.place(p.x, p.z, p.heading); }
@@ -209,7 +223,7 @@ function onFinish() {
   if (!race) return;
   quests.home();
   sfx.fanfare();
-  hud?.big('Finish!', true, 1600);
+  hud?.big(['', 'You won!', '2nd!', '3rd!'][standing(me)], true, 1600);
   setLamps(3, true);
   finishAt = performance.now();
   frameCopy = null;
@@ -226,7 +240,7 @@ function onFinish() {
   if (newBestRace) store.saveGhost(race.recording());
   lastResults = {
     nickname: profile.nickname, kartName: `${kartById(profile.kart).name} kart`, totalTicks: total, splitTicks: splits, previousSplits: prev?.splitTicks ?? null,
-    newBestRace, previousBest: prev?.totalTicks ?? null, awards: [...raceAwards],
+    newBestRace, previousBest: prev?.totalTicks ?? null, awards: [...raceAwards], place: standing(me),
   };
 }
 
@@ -275,6 +289,7 @@ input.onGame(a => {
   if (mode === 'race' && race) {
     if (a === 'pause') pause();
     else if (a === 'restart') startRace();
+    else if (a === 'item' && race.phase === 'racing' && me.chillies > 0) { me.chillies--; kart.boost(CHILLI.mul, CHILLI.time); sfx.boost(); }
     else if (a === 'reset' && race.phase === 'racing') {
       const p = race.resetPose();
       kart.place(p.x, p.z, p.heading);
@@ -299,10 +314,10 @@ let last = performance.now();
 let time = 0;
 const tmpV = { x: 0, z: 0 };
 
-function wheelWorld(lx: number, lz: number, out: { x: number; z: number }) {
-  const c = Math.cos(kart.heading), s = Math.sin(kart.heading);
-  out.x = kart.x + lx * c - lz * s;
-  out.z = kart.z + lx * s + lz * c;
+function wheelWorld(lx: number, lz: number, out: { x: number; z: number }, k = kart) {
+  const c = Math.cos(k.heading), s = Math.sin(k.heading);
+  out.x = k.x + lx * c - lz * s;
+  out.z = k.z + lx * s + lz * c;
   return out;
 }
 
@@ -324,9 +339,10 @@ function effects(dt: number) {
       particles.emit(w.x, 0.3, w.z, (Math.random() - 0.5) * 4, 2 + Math.random() * 2, (Math.random() - 0.5) * 4, kart.charge === 2 ? 0xff9a2e : 0x4fa8ff, 0.2, 0.3, 0);
     }
   }
-  if (kart.boostTime > 0 && Math.random() < dt * 40) {
-    const w = wheelWorld(-1.5, Math.random() < 0.5 ? 0.36 : -0.36, tmpV);
-    particles.emit(w.x, 0.7, w.z, -kart.vx * 0.2, 0.5, -kart.vz * 0.2, 0xffd23f, 0.55, 0.3, 0.6);
+  // flames from the exhausts of anyone boosting
+  for (const k of allKarts) if (k.boostTime > 0) for (const side of [-0.36, 0.36]) if (Math.random() < dt * 60) {
+    const w = wheelWorld(-1.55, side, tmpV, k), strong = k.boostMul > 1.3;
+    particles.emit(w.x, 0.7, w.z, k.vx * 0.55, 0.5, k.vz * 0.55, Math.random() < 0.5 ? 0xffd23f : strong ? 0xff5a1f : 0xff9a2e, strong ? 0.7 : 0.5, 0.22, -1.5);
   }
   // tyre smoke from cars being shoved sideways
   for (const b of shunt.moving) if (b.y < 0.05 && Math.hypot(b.vx, b.vz) > 5 && Math.random() < dt * 34) {
@@ -341,6 +357,19 @@ function poseKartView(v: KartView, x: number, z: number, heading: number) {
   v.root.rotation.y = -heading;
 }
 
+/** draw a kart part-way between its last two steps, with its wheels, body and driver moving */
+function showKart(v: KartView, k: Kart, c: Controls, a: number, dt: number) {
+  const dh = Math.atan2(Math.sin(k.heading - k.ph), Math.cos(k.heading - k.ph)), speed = k.speed;
+  poseKartView(v, k.px + (k.x - k.px) * a, k.pz + (k.z - k.pz) * a, k.ph + dh * a);
+  v.body.rotation.x = -k.steerVis * Math.min(1, speed / 20) * 0.07;
+  v.body.rotation.z = Math.max(-0.03, Math.min(0.03, (c.brake * 0.02 - c.throttle * 0.008) * Math.min(1, speed / 8))) + (k.boostTime > 0 ? 0.045 : 0);
+  v.frontWheels.forEach(w => (w.rotation.y = -k.steerVis * 0.45));
+  v.wheels.forEach(w => (w.o.rotation.z -= (k.forwardSpeed * dt) / w.r));
+  // the driver leans into corners and forward under braking
+  v.driver.rotation.x += (k.steerVis * Math.min(1, speed / 12) * 0.16 - v.driver.rotation.x) * Math.min(1, dt * 9);
+  v.driver.rotation.y += (-k.steerVis * 0.22 - v.driver.rotation.y) * Math.min(1, dt * 9);
+}
+
 let autopilot = false;
 let freeCam: THREE.PerspectiveCamera | null = null;
 function simStep() {
@@ -348,9 +377,10 @@ function simStep() {
   input.controls(ctl);
   if (autopilot) autoDrive(ctl);
   if (race.phase === 'countdown') { ctl.throttle = ctl.brake = ctl.steer = 0; ctl.drift = false; }
-  if (race.phase === 'finished') { ctl.throttle = 0; ctl.brake = kart.forwardSpeed > 0.6 ? 0.8 : 0; ctl.drift = false; } // pull up outside the house
+  if (race.phase === 'finished') { ctl.throttle = 0; ctl.brake = kart.forwardSpeed > 0.6 ? 1.5 : 0; ctl.drift = false; } // pull up outside the house
   race.step(input.throttleHeld || (autopilot && race.tick > GO_TICK - 20));
   kart.step(ctl, track, colliders);
+  stepRivals();
   if (kart.hitSpeed > 3) { sfx.bump(kart.hitSpeed); rig.bump(kart.hitSpeed); }
   if (race.phase !== 'countdown') quests.step(DT);
   world3d();
@@ -360,30 +390,56 @@ let tootAt = 0;
 /** traffic, cones and bumped cars, in the fixed step so every race is the same */
 function world3d() {
   if (!race) return;
-  if (race.phase !== 'countdown') traffic.step(DT, kart);
+  if (race.phase !== 'countdown') traffic.step(DT, allKarts);
   const t = shunt.hitBy(kart);
   shunt.step(DT);
-  const crunch = shunt.takeCrunch(); if (crunch > 2.5) sfx.bump(crunch * 0.6);
+  const crunch = shunt.takeCrunch(); if (crunch > 2.5 && [...shunt.moving].some(b => Math.hypot(b.x - kart.x, b.z - kart.z) < 60)) sfx.bump(crunch * 0.6);
   if (t.speed > 2) { sfx.bump(t.speed); rig.bump(t.speed); if (t.driver && time - tootAt > 1.2) { tootAt = time; sfx.toot(); } }
   const c = cones.collide(kart);
   if (c) { const k = Math.max(0.8, 1 - 0.05 * c); kart.vx *= k; kart.vz *= k; if (kart.speed > 2) sfx.bump(3 + c); }
   cones.update(DT);
 }
 
-/** Dev/test autopilot: chase a point ahead in the left-hand half of the road. */
+/** 1 for the leader. Anyone who has finished is ahead of anyone who hasn't. */
+function standing(r: Racer) {
+  if (!race) return 1;
+  const far = (q: Racer) => q === me ? (race!.phase === 'finished' ? 1e6 - race!.raceTicks : along(kart, race!.progressIdx)) : (q as Rival).finished ? 1e6 - (q as Rival).finished : along(q.kart, (q as Rival).idx);
+  const mine = far(r); return 1 + racers.filter(q => q !== r && far(q) > mine).length;
+}
+/** metres round the route, finer than whole samples */
+function along(k: Kart, idx: number) { const s = track.samples[idx]; return idx + (k.x - s.x) * s.tx + (k.z - s.z) * s.tz; }
+
+let raceClock = 0;
+function stepRivals() {
+  if (!race) return;
+  const racing = race.phase !== 'countdown';
+  raceClock = racing ? raceClock + 1 : 0;
+  for (const r of rivals) {
+    const c = r.drive(r.idx - race.progressIdx, racing, traffic.cars, allKarts, k => k.boost(CHILLI.mul, CHILLI.time));
+    if (racing && raceClock === 1 && r.n === 0) r.kart.startBoost();
+    r.kart.step(c, track, colliders);
+    if (!racing) continue;
+    if (!r.finished && r.idx >= track.finish) r.finished = raceClock;
+    shunt.hitBy(r.kart); if (cones.collide(r.kart)) { r.kart.vx *= 0.9; r.kart.vz *= 0.9; }
+  }
+  const hit = bumpKarts(allKarts, kart); if (hit > 2) { sfx.bump(hit); rig.bump(hit * 0.6); }
+  if (race.phase === 'racing') boosts.step(racers, standing, {
+    pad: r => { if (r === me) sfx.boost(); },
+    draft: r => { if (r === me) { sfx.boost(); hud?.banner('Slipstream!', false, 900); } },
+    present: (r, x, z) => {
+      for (let i = 0; i < 14; i++) particles.emit(x, 1, z, (Math.random() - 0.5) * 9, 2 + Math.random() * 4, (Math.random() - 0.5) * 9, [0xffd23f, 0xe0312e, 0x2f7fe0, 0xffffff][i % 4], 0.35, 0.6, 0);
+      if (r === me) sfx.present();
+    },
+  });
+}
+
+/** Dev/test autopilot. */
 function autoDrive(c: Controls) {
   if (!race) return;
-  const look = Math.round(5 + kart.speed * 0.36), t = track.samples[track.clamp(race.progressIdx + look)];
-  const want = Math.atan2(t.z + t.tx * pilot.side * t.halfWidth - kart.z, t.x - t.tz * pilot.side * t.halfWidth - kart.x);
-  let d = want - kart.heading; d = Math.atan2(Math.sin(d), Math.cos(d));
-  c.steer = Math.max(-1, Math.min(1, d * 2.6));
-  let target = 60;
-  for (let i = 0; i < 60; i += 2) { const k = Math.abs(track.samples[track.clamp(race.progressIdx + i)].curv); target = Math.min(target, Math.sqrt((pilot.grip / Math.max(k, 1e-3)) + 2 * 22 * i)); }
-  c.throttle = kart.speed < target ? 1 : 0;
-  c.brake = kart.speed > target + 1.5 ? 1 : 0;
-  c.drift = false;
+  follow(kart, track, race.progressIdx, pilot.side, pilot.grip, c);
+  if (pilot.chilli && me.chillies && Math.abs(c.steer) < 0.2 && kart.boostTime <= 0) { me.chillies--; kart.boost(CHILLI.mul, CHILLI.time); }
 }
-const pilot = { side: 0, grip: 15 };
+const pilot = { side: 0, grip: 20, chilli: true };
 
 function frame(now: number) { requestAnimationFrame(frame); tick(now); }
 function tick(now: number) {
@@ -410,7 +466,6 @@ function tick(now: number) {
     const a = acc / DT;
     const x = kart.px + (kart.x - kart.px) * a, z = kart.pz + (kart.z - kart.pz) * a;
     let dh = kart.heading - kart.ph; dh = Math.atan2(Math.sin(dh), Math.cos(dh));
-    poseKartView(kartView, x, z, kart.ph + dh * a);
     const g = race.ghostPose(a);
     ghostView.root.visible = !!g && profile.ghost;
     if (g) poseKartView(ghostView, g.x, g.z, g.heading);
@@ -420,7 +475,8 @@ function tick(now: number) {
     hud?.update({
       fraction: race.fraction, place: race.phase === 'countdown' ? 'Ready' : placeAt(race.progressIdx), ticks: race.raceTicks,
       best: store.best()?.totalTicks ?? null,       progress: race.progressIdx, speed: kart.speed, charge: kart.drifting ? kart.charge : 0, boosting: kart.boostTime > 0,
-      kart: { x, z }, ghost: g,
+      kart: { x, z }, ghost: g, standing: standing(me), chillies: me.chillies,
+      rivals: rivals.map((r, i) => ({ x: r.kart.x, z: r.kart.z, color: hex(rivalStyles[i].body) })),
     });
     // only touch the banner when the hint changes, so other banners can show
     const hint = race.phase !== 'racing' ? '' : race.wrongWay ? 'Wrong way!' : race.lost ? (touch ? 'Off the route: turn back' : 'Off the route: press R') : '';
@@ -430,22 +486,21 @@ function tick(now: number) {
     if (race.phase === 'finished' && finishAt && now - finishAt > 1800) { finishAt = 0; sfx.engine(false, 0, 0, 0, false); showResults(); }
   } else if (mode === 'menu') {
     rig.title(time);
-    poseKartView(kartView, kart.x, kart.z, kart.heading);
   }
 
-  // kart body animation
-  const speed = kart.speed;
-  kartView.body.rotation.x = -kart.steerVis * Math.min(1, speed / 20) * 0.07;
-  kartView.body.rotation.z = Math.max(-0.03, Math.min(0.03, (ctl.brake * 0.02 - ctl.throttle * 0.008) * Math.min(1, speed / 8)));
-  kartView.frontWheels.forEach(w => (w.rotation.y = -kart.steerVis * 0.45));
-  kartView.wheels.forEach(w => (w.o.rotation.z -= (kart.forwardSpeed * dt) / w.r));
-  // the driver leans into corners and forward under braking
-  kartView.driver.rotation.x += (kart.steerVis * Math.min(1, speed / 12) * 0.16 - kartView.driver.rotation.x) * Math.min(1, dt * 9);
-  kartView.driver.rotation.y += (-kart.steerVis * 0.22 - kartView.driver.rotation.y) * Math.min(1, dt * 9);
+  const blend = mode === 'race' ? acc / DT : 1;
+  showKart(kartView, kart, ctl, blend, mode === 'paused' ? 0 : dt);
+  rivals.forEach((r, i) => showKart(rivalViews[i], r.kart, r.controls, blend, mode === 'paused' ? 0 : dt));
+  if (mode === 'menu') { // on the title screen the player's kart is the one in front: swap it with the rival nearest the camera
+    const a = kart, b = rivals[0].kart;
+    poseKartView(kartView, b.x, b.z, b.heading); poseKartView(rivalViews[0], a.x, a.z, a.heading);
+  }
+  boosts.pose(time);
+  touch?.item(mode === 'race' ? me.chillies : 0);
 
   if (mode === 'race') effects(dt); else particles.update(dt);
   brakeGlow.value += ((mode === 'race' && ctl.brake > 0 ? 1 : 0) - brakeGlow.value) * Math.min(1, dt * 14);
-  if (mode === 'race' || mode === 'menu') { if (mode === 'menu') { traffic.step(dt, kart); shunt.step(dt); } traffic.pose(); }
+  if (mode === 'race' || mode === 'menu') { if (mode === 'menu') { traffic.step(dt, allKarts); shunt.step(dt); } traffic.pose(); }
 
   const cam = freeCam ?? rig.camera;
   cam.updateMatrixWorld();
@@ -464,7 +519,7 @@ requestAnimationFrame(frame);
 document.getElementById('loading')?.remove();
 
 // Expose for debugging in dev
-if (import.meta.env.DEV || params.has('test')) Object.assign(window, { quests,
+if (import.meta.env.DEV || params.has('test')) Object.assign(window, { quests, rivals, boosts, me, standing,
   kart, track, race: () => race, renderer, scene, rig, startRace, world, traffic, pilot, colliders, masks, cones, guide, shunt,
   /** put a camera anywhere, looking along a heading (for comparing with Street View); null goes back to the chase view */
   view: (x: number, z: number, heading: number, y = 2.4, pitch = 0, fov = 75) => { freeCam = new THREE.PerspectiveCamera(fov, innerWidth / innerHeight, 0.3, 3200); freeCam.position.set(x, y, z); freeCam.lookAt(x + Math.cos(heading), y + Math.tan(pitch), z + Math.sin(heading)); },

@@ -9,7 +9,12 @@
 - [x] Touch controls
 - [x] Published on GitHub Pages
 
+## Faster, with rivals
+- [x] Quicker kart: 148 km/h on the flat, stronger brakes and steering
+- [x] Two computer-driven karts to race against, and a standing
+- [x] Boost pads, presents with chillies, slipstreams
+
 ## Ideas
 - [ ] Have Josh play it, then tune the speed and corners
 - [ ] Test on real phones and tablets
-- [ ] A second kart driven by the computer to race against
+- [ ] A difficulty choice for the rivals

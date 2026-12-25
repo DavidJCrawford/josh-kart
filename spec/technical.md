@@ -11,6 +11,8 @@ Vite, TypeScript, three.js. No server. Fixed 120 Hz simulation, interpolated ren
 | `game/site, masks, layout` | Map data, decoded masks, hand-placed details |
 | `game/track, race, physics, collision, quests` | Route and surfaces, timing, handling, solid things, awards |
 | `world/ground, buildings, heroes, trees, grass, props, signs, cars, sky` | Scenery |
+| `game/rivals` | The two computer-driven karts, the grid and kart-to-kart bumps |
+| `game/boosts` | Boost pads, presents and slipstreams |
 | `game/shunt` | Collisions between cars: tuning in `SHUNT` |
 | `game/cones`, `world/guide` | Cones across side roads; the guide line |
 | `world/camera, world` | Chase camera; assembly, lights and shadows |

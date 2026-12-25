@@ -8,24 +8,25 @@ interface SurfaceParams { top: number; accel: number; grip: number; drag: number
 
 /** Tuning constants (see kb/tech/kart-physics.md): quick and very grippy, so suburban corners stay fun. */
 export const SURFACES: Record<Surface, SurfaceParams> = {
-  [Surface.Asphalt]: { top: 32, accel: 14.5, grip: 13, drag: 0.12 },
-  [Surface.Path]: { top: 29, accel: 14, grip: 12, drag: 0.16 },
-  [Surface.Gravel]: { top: 22, accel: 12, grip: 5, drag: 0.35 },
-  [Surface.Grass]: { top: 19, accel: 10, grip: 6, drag: 0.7 },
+  [Surface.Asphalt]: { top: 41, accel: 19, grip: 14, drag: 0.12 },
+  [Surface.Path]: { top: 36, accel: 18, grip: 13, drag: 0.16 },
+  [Surface.Gravel]: { top: 26, accel: 14, grip: 5.5, drag: 0.35 },
+  [Surface.Grass]: { top: 22, accel: 12, grip: 6.5, drag: 0.7 },
 };
 
 const TUNE = {
-  brake: 30,
+  brake: 36,
   reverseTop: 7,
-  turnRate: 2.7, // rad/s at full lock and speed
-  turnRateDrift: 3.2,
+  turnRate: 2.9, // rad/s at full lock and speed
+  turnRateDrift: 3.5,
   driftGripFactor: 0.32,
   driftMinSpeed: 8,
   // dirt: the back end steps out on its own when you steer hard (power slide), and held drifts are looser
   slideScrub: 0.12, // share of the sideways speed that grip removes which is lost, not turned forward
   dirtSlideGrip: 2.4, dirtSlideMinSpeed: 9, dirtTurnMul: 1.3, dirtDriftGrip: 2.2, dirtChargeMul: 1.3,
   miniTurbo1: 0.7, miniTurbo2: 1.4,
-  boostMul1: 1.25, boostMul2: 1.35,
+  boostMul1: 1.25, boostMul2: 1.34,
+  strong: 1.36, // boosts this big ignore the ground and kick harder
   boostTime1: 0.6, boostTime2: 1.0,
   startBoostMul: 1.3, startBoostTime: 0.9,
   wallRestitution: 0.25,
@@ -44,6 +45,8 @@ export class Kart {
   driftDir = 0;
   driftTime = 0;
   boostTime = 0;
+  /** scales top speed: how rivals keep the race close (always 1 for the player) */
+  topMul = 1;
   boostMul = 1;
   steerVis = 0;
   /** 0..1 how sideways the kart is sliding, for effects/audio */
@@ -63,6 +66,12 @@ export class Kart {
 
   startBoost() { this.boostTime = TUNE.startBoostTime; this.boostMul = TUNE.startBoostMul; }
 
+  /** Any speed-up: pads, chillies, slipstreams. A stronger one is never replaced by a weaker one. */
+  boost(mul: number, time: number) {
+    if (this.boostTime > 0 && this.boostMul > mul) { this.boostTime = Math.max(this.boostTime, time * 0.6); return; }
+    this.boostMul = mul; this.boostTime = Math.max(this.boostTime, time);
+  }
+
   step(c: Controls, track: Track, colliders: Colliders) {
     this.px = this.x; this.pz = this.z; this.ph = this.heading;
     this.surface = track.surfaceAt(this.x, this.z);
@@ -77,11 +86,12 @@ export class Kart {
     // boost
     if (this.boostTime > 0) this.boostTime -= DT;
     const boosting = this.boostTime > 0;
-    const top = sp.top * (boosting ? this.boostMul : 1);
+    const strong = boosting && this.boostMul >= TUNE.strong; // pads and chillies shrug off the grass
+    const top = (strong ? SURFACES[Surface.Asphalt].top : sp.top) * (boosting ? this.boostMul : 1) * this.topMul;
 
     // longitudinal
     if (c.throttle > 0) {
-      if (vF < top) vF = Math.min(top, vF + sp.accel * c.throttle * (boosting ? 1.6 : 1) * DT);
+      if (vF < top) vF = Math.min(top, vF + sp.accel * c.throttle * (strong ? 2.8 : boosting ? 1.8 : 1) * DT);
       else vF -= (vF - top) * 2 * DT; // bleed excess (e.g. after leaving a boost or hitting grass)
     }
     if (c.brake > 0) {
@@ -110,7 +120,7 @@ export class Kart {
     }
 
     // steering
-    const speedFactor = Math.min(1, Math.abs(vF) / 6) * (1 - Math.min(0.62, Math.abs(vF) / 58));
+    const speedFactor = Math.min(1, Math.abs(vF) / 6) * (1 - Math.min(0.62, Math.abs(vF) / 66));
     let steer = c.steer;
     let rate = TUNE.turnRate;
     if (this.drifting) {

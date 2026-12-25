@@ -1,0 +1,106 @@
+import { DT, Kart, type Controls } from './physics';
+import type { Track } from './track';
+import type { Body } from './shunt';
+
+const wrap = (a: number) => Math.atan2(Math.sin(a), Math.cos(a));
+
+/** Steer towards a point ahead on the route, `side` of the way across it (-1 left edge, 1 right edge), braking for bends. */
+export function follow(k: Kart, track: Track, idx: number, side: number, grip: number, c: Controls) {
+  const t = track.samples[track.clamp(idx + 5 + k.speed * 0.36)], off = side * t.halfWidth;
+  c.steer = Math.max(-1, Math.min(1, wrap(Math.atan2(t.z + t.tx * off - k.z, t.x - t.tz * off - k.x) - k.heading) * 2.6));
+  let target = 99;
+  for (let i = 0; i < 80; i += 2) target = Math.min(target, Math.sqrt(grip / Math.max(Math.abs(track.samples[track.clamp(idx + i)].curv), 1e-3) + 2 * 22 * i));
+  c.throttle = k.speed < target ? 1 : 0; c.brake = k.speed > target + 1.5 ? 1 : 0; c.drift = false;
+}
+
+/** How the other two karts drive. They use the player's own physics, so they slide, bump and get boosts the same way. */
+export const RIVAL = {
+  /** where each likes to be compared with the player, m: one leads, one hangs around to be raced */
+  want: [16, -5],
+  /** how fast each takes bends */
+  grip: [23, 20],
+  /** easing off when ahead and pushing when behind: change of top speed per metre, and its limits */
+  ease: 0.0045, slowest: 0.64, fastest: 1.08,
+  /** seconds each holds on to a chilli before using it */
+  patience: [1.2, 2.6],
+  /** where each likes to drive across the road */
+  line: [-0.3, 0.3],
+};
+/** starting grid behind the line: metres back, and metres to the right. The player starts at the back. */
+export const GRID = { player: [12, 0], rivals: [[7, -1.6], [7, 1.6]] } as const;
+/** where they park after the finish, out of the player's way in the turning circle */
+const PARK = [[-273.6, -148.6], [-283.8, -153.2]];
+
+export class Rival {
+  readonly kart = new Kart();
+  idx = 0;
+  /** race ticks at the finish line */
+  finished = 0;
+  chillies = 0;
+  private hold = 0; private side = 0; private plan = 0; private stuck = 0;
+  private c: Controls = { throttle: 0, brake: 0, steer: 0, drift: false };
+  constructor(readonly n: number, private track: Track) { this.reset(); }
+
+  reset() {
+    const [back, right] = GRID.rivals[this.n], i = this.track.start - back, s = this.track.samples[i];
+    this.kart.place(s.x - s.tz * right, s.z + s.tx * right, Math.atan2(s.tz, s.tx));
+    this.kart.topMul = 1; this.idx = i; this.finished = this.chillies = this.hold = this.stuck = this.plan = 0; this.side = RIVAL.line[this.n];
+  }
+  get controls() { return this.c; }
+
+  /** Pick the clearest line past anything in front. */
+  private choose(cars: Body[], karts: Kart[]) {
+    const S = this.track.samples, k = this.kart, reach = 14 + k.speed * 1.1, seen: [number, number, number][] = [];
+    const look = (o: { x: number; z: number }, weight: number, speed: number) => {
+      if (Math.abs(o.x - k.x) > reach || Math.abs(o.z - k.z) > reach) return;
+      const i = this.track.nearestLocal(o.x, o.z, this.idx, 0, 60), s = S[i], ahead = i - this.idx;
+      if (ahead < 2 || ahead > reach || speed > k.speed + 1) return;
+      const right = (o.x - s.x) * -s.tz + (o.z - s.z) * s.tx; if (Math.abs(right) < s.halfWidth + 2) seen.push([right, weight * (1.3 - ahead / reach), ahead]);
+    };
+    for (const c of cars) look(c, 6, Math.max(c.loose ? Math.hypot(c.vx, c.vz) : 0, 'v' in c ? (c as Body & { v: number }).v : 0));
+    for (const o of karts) if (o !== k) look(o, 2, o.speed);
+    const hw = S[this.track.clamp(this.idx + 12)].halfWidth; let best = this.side, bc = 1e9;
+    for (const side of [-0.8, -0.55, -0.3, 0, 0.3, 0.55, 0.8]) {
+      let cost = Math.abs(side - RIVAL.line[this.n]) * 0.5 + Math.abs(side - this.side) * 0.4;
+      for (const [right, w] of seen) cost += w * Math.max(0, 1 - Math.abs(right - side * hw) / 2.6);
+      if (cost < bc) { bc = cost; best = side; }
+    }
+    this.side = best;
+  }
+
+  /** One fixed step of driving. `gap` is how far ahead of the player it is. */
+  drive(gap: number, racing: boolean, cars: Body[], karts: Kart[], use: (k: Kart) => void) {
+    const k = this.kart, c = this.c;
+    if (!racing) { c.throttle = c.brake = c.steer = 0; return c; }
+    this.idx = this.track.nearestLocal(k.x, k.z, this.idx);
+    if (this.finished) {
+      const [px, pz] = PARK[this.n], d = Math.hypot(px - k.x, pz - k.z), a = wrap(Math.atan2(pz - k.z, px - k.x) - k.heading), go = d > 2.2 && Math.abs(a) < 1.7 ? Math.min(9, d * 0.9) : 0;
+      c.steer = go ? Math.max(-1, Math.min(1, a * 2.6)) : 0; c.throttle = k.speed < go ? 0.7 : 0; c.brake = k.forwardSpeed > go + 0.6 ? 1 : 0;
+      return c;
+    }
+    if (this.plan-- <= 0) { this.plan = 9; this.choose(cars, karts); }
+    k.topMul = Math.max(RIVAL.slowest, Math.min(RIVAL.fastest, 1 - (gap - RIVAL.want[this.n]) * RIVAL.ease));
+    follow(k, this.track, this.idx, this.side, RIVAL.grip[this.n] * Math.min(1, k.topMul), c);
+    // spend a chilli on a clear straight
+    this.hold = this.chillies ? this.hold + DT : 0;
+    if (this.chillies && this.hold > RIVAL.patience[this.n] && gap < RIVAL.want[this.n] + 12 && Math.abs(c.steer) < 0.25 && c.throttle && k.boostTime <= 0) { this.chillies--; this.hold = 0; use(k); }
+    // wedged against something: back on the road
+    this.stuck = k.speed < 2.5 ? this.stuck + DT : 0;
+    const s = this.track.samples[this.idx];
+    if (this.stuck > 2 || Math.hypot(k.x - s.x, k.z - s.z) > s.halfWidth + 14) { k.place(s.x, s.z, Math.atan2(s.tz, s.tx)); this.stuck = 0; }
+    return c;
+  }
+}
+
+/** Karts are round and all weigh the same: push them apart and swap the speed they met at. Returns how hard the player was hit. */
+export function bumpKarts(karts: Kart[], player: Kart) {
+  let hard = 0;
+  for (let i = 0; i < karts.length; i++) for (let j = i + 1; j < karts.length; j++) {
+    const a = karts[i], b = karts[j], dx = a.x - b.x, dz = a.z - b.z, d = Math.hypot(dx, dz);
+    if (d > 1.9 || d < 1e-6) continue;
+    const nx = dx / d, nz = dz / d, push = (1.9 - d) / 2, vn = (a.vx - b.vx) * nx + (a.vz - b.vz) * nz;
+    a.x += nx * push; a.z += nz * push; b.x -= nx * push; b.z -= nz * push;
+    if (vn < 0) { const q = -vn * 0.72; a.vx += nx * q; a.vz += nz * q; b.vx -= nx * q; b.vz -= nz * q; if (a === player || b === player) hard = Math.max(hard, -vn); }
+  }
+  return hard;
+}

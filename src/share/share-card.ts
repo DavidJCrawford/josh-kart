@@ -125,4 +125,4 @@ export async function renderShareCard(frame: HTMLCanvasElement, d: ResultsData, 
 
 /** No link and no place names: the start line is somebody's home. */
 export const shareText = (d: ResultsData) =>
-  `🏁 I finished a lap in ${fmt(d.totalTicks)} in Josh Kart! Can you beat me?`;
+  `${d.place === 1 ? '🏆 I won in' : '🏁 I finished a lap in'} ${fmt(d.totalTicks)} in Josh Kart! Can you beat me?`;

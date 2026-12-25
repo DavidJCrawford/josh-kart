@@ -1,7 +1,7 @@
 import type { Controls } from './physics';
 
 export type UiAction = 'up' | 'down' | 'left' | 'right' | 'confirm' | 'back';
-export type GameAction = 'pause' | 'reset' | 'restart' | 'mute';
+export type GameAction = 'pause' | 'reset' | 'restart' | 'mute' | 'item';
 
 /** Keyboard + standard-mapping gamepad, unified. */
 export class Input {
@@ -23,7 +23,7 @@ export class Input {
       if (e.repeat) return;
       this.keys.add(e.code);
       if (typing) return;
-      const g: Record<string, GameAction> = { Escape: 'pause', KeyP: 'pause', KeyR: 'reset', Backspace: 'restart', KeyM: 'mute' };
+      const g: Record<string, GameAction> = { Escape: 'pause', KeyP: 'pause', KeyR: 'reset', Backspace: 'restart', KeyM: 'mute', KeyE: 'item', Enter: 'item' };
       if (g[e.code]) this.gameListeners.forEach(l => l(g[e.code]));
     });
     addEventListener('keyup', e => this.keys.delete(e.code));
@@ -52,6 +52,7 @@ export class Input {
     const now = [
       b(0), b(1), b(2), b(3), b(9), b(8), // A B X Y Start Select
       b(12) || ay < -0.6, b(13) || ay > 0.6, b(14) || ax < -0.6, b(15) || ax > 0.6, // dpad/stick
+      b(4), // LB
     ];
     const edge = (i: number) => now[i] && !this.padPrev[i];
     if (now.some(Boolean)) this.usingPad = true;
@@ -66,6 +67,7 @@ export class Input {
     if (edge(3)) game('reset');
     if (edge(4)) game('pause');
     if (edge(5)) game('restart');
+    if (edge(10)) game('item');
     this.padPrev = now;
   }
 

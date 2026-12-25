@@ -1,6 +1,6 @@
 /** Versioned localStorage. Bump TRACK_VERSION when physics or the track change (bests and ghosts reset; the profile is kept). */
 const PROFILE_VERSION = 'v1';
-const TRACK_VERSION = 'v1';
+const TRACK_VERSION = 'v2';
 const key = (k: string) => `joshkart.${k === 'profile' || k === 'awards' ? PROFILE_VERSION : TRACK_VERSION}.${k}`;
 
 /** Fun awards for side quests, kept forever (not reset with the track version). */

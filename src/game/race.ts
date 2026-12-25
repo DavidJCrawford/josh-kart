@@ -39,7 +39,7 @@ export class Race {
   private rec: number[] = [];
 
   constructor(private track: Track, private kart: Kart, private ghost: Float32Array | null, private ghostSplits: number[] | null, private ev: RaceEvents) {
-    this.progressIdx = track.start - 8;
+    this.progressIdx = track.start - 12;
   }
 
   get wrongWay() { return this.wrongWayTicks > TICKS_PER_SEC; }

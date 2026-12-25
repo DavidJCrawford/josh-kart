@@ -1,10 +1,10 @@
 # Josh Kart 🏁
 
-A racing game made for Josh. One flat-out lap from home, round the roundabout, through the school car park and back again, on real streets in Flagstaff, Hamilton.
+A racing game made for Josh. Race two rivals over one flat-out lap from home, round the roundabout, through the school car park and back again, on real streets in Flagstaff, Hamilton.
 
-![Crossing the finish line](docs/finish.jpg)
+![Chasing a rival to the finish line](docs/finish.jpg)
 
-About 1.9 km. Follow the blue line, beat your ghost, and find the five secret awards.
+About 1.9 km. Follow the blue line, grab the chillies, beat your ghost, and find the five secret awards.
 
 **[Play it](https://davidjcrawford.github.io/josh-kart/)**
 
@@ -25,6 +25,7 @@ Then open the address it prints.
 | Brake, reverse | ↓ or S | LT / B | Brake |
 | Steer | ← → or A D | left stick | ◀ ▶ |
 | Drift (hold, then release for a turbo) | Space | RB / X | Drift |
+| Use a chilli | E or Enter | LB | 🌶️ |
 | Back on track | R | Y | Back on track |
 | Pause / restart | Esc / Backspace | Start / Select | ❚❚ |
 
