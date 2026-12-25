@@ -2,7 +2,7 @@
 
 ## 2026-12-26
 
-* **Update**: ADR-007, single crystals instead of rows of presents.
+* **Update**: ADR-007, single crystals instead of rows of presents, each giving one energy ball.
 
 ## 2026-12-25
 

@@ -15,7 +15,7 @@ One cartoon kart, no picker: the Race button goes straight to the grid. The gara
 ## Rivals
 Two computer-driven karts, blue and green (yellow steps in if the player picks one of those). They use the player's own physics: they slide, get bumped, hit traffic and collect boosts. They pick the clearest line past anything slower.
 
-They keep the race close. A rival well ahead eases off (down to 70% of top speed, with gentler cornering) and one that has dropped behind pushes (up to 115%). They corner harder than most players. A quick lap can win by a second or less; an ordinary one usually comes 2nd or 3rd by about a second; a slow one finishes within about three. After finishing they park in the turning circle. Tuning is in `RIVAL` in `game/rivals.ts`.
+They keep the race close. A rival well ahead eases off (down to 62% of top speed, with gentler cornering) and one that has dropped behind pushes (up to 115%). They corner harder than most players. A quick, clean lap is a photo finish; an ordinary one usually loses by about a second; a slow one finishes within about three. After finishing they park in the turning circle. Tuning is in `RIVAL` in `game/rivals.ts`.
 
 Karts bump each other apart. Only an energy ball spins one out.
 
@@ -30,7 +30,7 @@ Karts bump each other apart. Only an energy ball spins one out.
 Pads also carry the kart over grass without slowing. A weaker boost never cancels a stronger one. Boosting karts shoot flames.
 
 ## Energy balls
-Violet crystals float over the road at six spots round the lap, one at each, slowly turning above a pool of light. They hold energy balls: one for the leader, two for 2nd, three for 3rd. Each kart can collect from the same crystal, which shows again after about a second. Fire with E, Enter, LB or the glowing button.
+Violet crystals float over the road at six spots round the lap, one at each, slowly turning above a pool of light. Each gives one energy ball, whatever place you are in, and a kart carries one at a time. Each kart can collect from the same crystal, which shows again after about a second. Fire with E, Enter, LB or the glowing button.
 
 - A ball chases the nearest kart up to 95 m ahead, or up to 45 m behind if nobody is in front. It follows the road round bends.
 - A hit bursts in a shock wave and spins the kart out for about a second. That kart is then safe for a while: 7 s for a rival, 11 s for the player.

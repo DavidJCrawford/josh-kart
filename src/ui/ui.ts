@@ -179,7 +179,7 @@ export class UI {
           </table>
           <p><strong>Mini-turbo:</strong> hold drift through a corner while steering into it. Sparks turn blue, then orange. Let go for a boost.</p>
           <p><strong>Boosts:</strong> drive over the orange arrows for a burst of speed. Or tuck in behind another kart for a second to catch its slipstream.</p>
-          <p><strong>Energy balls:</strong> the floating crystals give up to three, more the further back you are. Fire one and it chases the next kart in front, or one behind if you are winning. A hit spins them out. The other two shoot back: when you hear the beeps, swerve!</p>
+          <p><strong>Energy balls:</strong> each floating crystal gives you one, and you can carry one at a time. Fire it and it chases the next kart in front, or one behind if you are winning. A hit spins them out. The other two shoot back: when you hear the beeps, swerve!</p>
           <p><strong>Perfect start:</strong> press drive just as the third light comes on.</p>
           <p><strong>Where to go:</strong> follow the blue line. Roads closed off with cones are not part of the lap.</p>
           <p>One lap, about 2 km, starting and finishing at the end of Maia Place. Keep to the road: grass is slow, slower cars keep left, and the clock only counts if you follow the route. There are five secret awards to find.</p>

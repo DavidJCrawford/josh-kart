@@ -12,7 +12,7 @@ const BACK = 1.2; // seconds until a crystal shows again; a kart right behind st
 
 /** A racer as far as boosts are concerned. */
 export interface Racer { kart: Kart; balls: number }
-export interface BoostEvents { pad(r: Racer): void; crystal(r: Racer, x: number, z: number, got: number): void; draft(r: Racer): void }
+export interface BoostEvents { pad(r: Racer): void; crystal(r: Racer, x: number, z: number): void; draft(r: Racer): void }
 
 /** Mario Kart style speed-ups: arrows on the road, crystals that hold energy balls, and slipstreams. */
 export class Boosts {
@@ -85,8 +85,8 @@ export class Boosts {
 
   reset() { for (const b of this.crystals) { b.gone = 0; b.had.clear(); } this.draft.clear(); }
 
-  /** One fixed step. `place(r)` is the racer's position in the race, from 1: further back gets more energy balls. */
-  step(racers: Racer[], place: (r: Racer) => number, ev: BoostEvents) {
+  /** One fixed step. A crystal gives one energy ball, and a kart carries one at a time. */
+  step(racers: Racer[], ev: BoostEvents) {
     for (const b of this.crystals) if (b.gone > 0) b.gone = Math.max(0, b.gone - DT);
     for (const r of racers) {
       const k = r.kart;
@@ -98,7 +98,7 @@ export class Boosts {
         const near = (b.x - k.x) ** 2 + (b.z - k.z) ** 2;
         if (near > 20 * 20) b.had.delete(r);
         if (near > 1.75 * 1.75 || b.had.has(r)) continue;
-        b.had.add(r); b.gone = BACK; const got = Math.min(3, place(r)); r.balls = Math.max(r.balls, got); ev.crystal(r, b.x, b.z, got);
+        b.had.add(r); b.gone = BACK; r.balls = 1; ev.crystal(r, b.x, b.z);
       }
       // slipstream: stay close behind another kart for a second
       let behind = false; const c = Math.cos(k.heading), s = Math.sin(k.heading);

@@ -450,7 +450,7 @@ function stepRivals() {
       else { sfx.zap(from === me ? 0.8 : 0.3); if (from === me) hud?.banner('Direct hit!', false, 1100); }
     },
   }); else blasts.reset();
-  if (race.phase === 'racing') boosts.step(racers, standing, {
+  if (race.phase === 'racing') boosts.step(racers, {
     pad: r => { if (r === me) sfx.boost(); },
     draft: r => { if (r === me) { sfx.boost(); hud?.banner('Slipstream!', false, 900); } },
     crystal: (r, x, z) => {

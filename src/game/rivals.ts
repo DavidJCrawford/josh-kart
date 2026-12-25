@@ -20,7 +20,7 @@ export const RIVAL = {
   /** how fast each takes bends */
   grip: [27, 24],
   /** easing off when ahead and pushing when behind: change of top speed per metre, and its limits */
-  ease: 0.004, slowest: 0.7, fastest: 1.15,
+  ease: 0.0045, slowest: 0.62, fastest: 1.15,
   /** seconds between picking up or firing an energy ball and firing the next, and how close the kart in front must be, m (they only shoot each other when closer than `spare`) */
   patience: [4, 5.5], range: [6, 60], spare: 22,
   /** where each likes to drive across the road */
