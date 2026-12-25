@@ -105,6 +105,17 @@ export class Sfx {
   lap() { this.tone(660, 0.12, 'triangle', 0.2); this.tone(990, 0.2, 'triangle', 0.2, 0.1); }
   boost() { this.tone(300, 0.25, 'sawtooth', 0.08); this.tone(600, 0.2, 'sawtooth', 0.06, 0.05); }
   present() { [784, 988, 1175, 1568].forEach((f, i) => this.tone(f, 0.12, 'triangle', 0.16, i * 0.06)); }
+  private sweep(from: number, to: number, dur: number, type: OscillatorType, vol: number, when = 0) {
+    if (!this.ctx) return;
+    const t = this.ctx.currentTime + when, o = this.ctx.createOscillator(), g = this.ctx.createGain(); o.type = type;
+    o.frequency.setValueAtTime(from, t); o.frequency.exponentialRampToValueAtTime(to, t + dur);
+    g.gain.setValueAtTime(vol, t); g.gain.exponentialRampToValueAtTime(0.001, t + dur);
+    o.connect(g); g.connect(this.master); o.start(t); o.stop(t + dur + 0.05);
+  }
+  /** an energy ball leaving, bursting on a kart, and one coming for the player */
+  shoot(vol = 1) { this.sweep(1500, 220, 0.32, 'sawtooth', 0.1 * vol); this.sweep(700, 2200, 0.16, 'sine', 0.14 * vol); }
+  zap(vol = 1) { this.sweep(260, 38, 0.5, 'square', 0.2 * vol); this.sweep(2600, 300, 0.4, 'sawtooth', 0.08 * vol); this.bump(9 * vol); }
+  warn() { for (const w of [0, 0.14, 0.28]) this.tone(1320, 0.08, 'square', 0.1, w); }
   ui() { this.tone(720, 0.06, 'triangle', 0.08); }
   fanfare() { [523, 659, 784, 1046, 784, 1046].forEach((f, i) => this.tone(f, i === 5 ? 0.6 : 0.16, 'square', 0.12, i * 0.13)); }
 

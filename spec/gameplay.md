@@ -15,20 +15,30 @@ One cartoon kart, no picker: the Race button goes straight to the grid. The gara
 ## Rivals
 Two computer-driven karts, blue and green (yellow steps in if the player picks one of those). They use the player's own physics: they slide, get bumped, hit traffic and collect boosts. They pick the clearest line past anything slower.
 
-They keep the race close. A rival well ahead eases off (down to 64% of top speed, with gentler cornering) and one that has dropped behind pushes a little (up to 108%). A quick, clean lap wins; an ordinary one is a close fight to the line; a slow one still finishes within a few seconds. After finishing they park in the turning circle. Tuning is in `RIVAL` in `game/rivals.ts`.
+They keep the race close. A rival well ahead eases off (down to 70% of top speed, with gentler cornering) and one that has dropped behind pushes (up to 115%). They corner harder than most players. A quick lap can win by a second or less; an ordinary one usually comes 2nd or 3rd by about a second; a slow one finishes within about three. After finishing they park in the turning circle. Tuning is in `RIVAL` in `game/rivals.ts`.
 
-Karts bump each other apart; nobody spins out.
+Karts bump each other apart. Only an energy ball spins one out.
 
 ## Boosts
 | Boost | How | Effect |
 |---|---|---|
 | Boost pad | Drive over the orange arrows (13 round the lap) | 36% faster for 0.9 s |
-| Chilli | From a present (6 rows of 3); use with E, Enter, LB or the 🌶️ button | 45% faster for 1.35 s |
 | Slipstream | Stay close behind another kart for a second | 20% faster for 0.9 s |
 | Mini-turbo | Hold drift, let go | 25% or 34% faster |
 | Perfect start | Throttle just before GO | 30% faster for 0.9 s |
 
-A present holds as many chillies as the place you are in (1st gets one, 3rd gets three), and each kart can take from the same one. Pads and chillies also carry the kart over grass without slowing. A weaker boost never cancels a stronger one. Boosting karts shoot flames.
+Pads also carry the kart over grass without slowing. A weaker boost never cancels a stronger one. Boosting karts shoot flames.
+
+## Energy balls
+Presents (6 rows of 3) hold energy balls: one for the leader, two for 2nd, three for 3rd. Each kart can take from the same present. Fire with E, Enter, LB or the glowing button.
+
+- A ball chases the nearest kart up to 95 m ahead, or up to 45 m behind if nobody is in front. It follows the road round bends.
+- A hit bursts in a shock wave and spins the kart out for about a second. That kart is then safe for a while: 7 s for a rival, 11 s for the player.
+- Traffic in a ball's way is thrown aside, and so are cars near a burst.
+- The player's balls are blue. The rivals fire pink ones, mostly at the player and at each other only when close. They only fire forwards.
+- When one is coming the game beeps and shows "Look out!". It flies straight for the last 20 m, so a late swerve dodges it.
+
+Tuning is in `BLAST` in `game/blasts.ts`.
 
 ## Finding the way
 - A glowing blue line with moving chevrons runs from just in front of the kart to about 150 m ahead. It stops at the finish.
@@ -60,4 +70,4 @@ Everything runs in the fixed step, so races are repeatable.
 | 😵 Dizzy! | Go twice round the roundabout in one go |
 
 ## Controls
-Keyboard, gamepad and touch. Touch devices get a two-way pad and Gas, Brake and Drift buttons, a chilli button when there is one to use, and a prompt to turn a phone sideways.
+Keyboard, gamepad and touch. Touch devices get a two-way pad and Gas, Brake and Drift buttons, an energy ball button when there is one to fire, and a prompt to turn a phone sideways.

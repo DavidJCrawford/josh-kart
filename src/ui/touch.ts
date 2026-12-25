@@ -35,7 +35,7 @@ export class TouchControls {
           <button class="tsmall" data-act="pause" tabindex="-1" aria-label="Pause">❚❚</button>
         </div>
         <div class="pedals">
-          <button class="tbtn item" data-act="item" tabindex="-1" hidden>🌶️</button>
+          <button class="tbtn item" data-act="item" tabindex="-1" hidden></button>
           <button class="tbtn drift" data-role="drift" tabindex="-1">Drift</button>
           <button class="tbtn brake" data-role="brake" tabindex="-1">Brake</button>
           <button class="tbtn gas" data-role="gas" tabindex="-1">Gas</button>
@@ -79,8 +79,8 @@ export class TouchControls {
     document.body.append(this.el);
   }
 
-  /** The chilli button only shows while there is one to use. */
-  item(n: number) { const b = this.el.querySelector<HTMLElement>('.tbtn.item')!; if (b.dataset.n === String(n)) return; b.dataset.n = String(n); b.hidden = !n; b.textContent = '🌶️'.repeat(n); }
+  /** The energy ball button only shows while there is one to use. */
+  item(n: number) { const b = this.el.querySelector<HTMLElement>('.tbtn.item')!; if (b.dataset.n === String(n)) return; b.dataset.n = String(n); b.hidden = !n; b.innerHTML = '<i class="orb"></i>'.repeat(n); }
 
   /** Show while racing; hidden on menus (fingers are released). */
   visible(on: boolean) {

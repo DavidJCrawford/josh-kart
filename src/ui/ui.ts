@@ -172,13 +172,14 @@ export class UI {
             <tr><td>Brake and reverse</td><td><kbd>↓</kbd> or <kbd>S</kbd> · <kbd>LT</kbd> / <kbd>B</kbd></td></tr>
             <tr><td>Steer</td><td><kbd>←</kbd> <kbd>→</kbd> or <kbd>A</kbd> <kbd>D</kbd> · left stick</td></tr>
             <tr><td>Drift</td><td>Hold <kbd>Space</kbd> · <kbd>RB</kbd> / <kbd>X</kbd></td></tr>
-            <tr><td>Use a chilli</td><td><kbd>E</kbd> or <kbd>Enter</kbd> · <kbd>LB</kbd> · the 🌶️ button</td></tr>
+            <tr><td>Fire an energy ball</td><td><kbd>E</kbd> or <kbd>Enter</kbd> · <kbd>LB</kbd> · the glowing button</td></tr>
             <tr><td>Back on track</td><td><kbd>R</kbd> · <kbd>Y</kbd></td></tr>
             <tr><td>Pause</td><td><kbd>Esc</kbd> · <kbd>Start</kbd></td></tr>
             <tr><td>Restart the race</td><td><kbd>Backspace</kbd> · <kbd>Select</kbd> · or the Restart button</td></tr>
           </table>
           <p><strong>Mini-turbo:</strong> hold drift through a corner while steering into it. Sparks turn blue, then orange. Let go for a boost.</p>
-          <p><strong>Boosts:</strong> drive over the orange arrows for a burst of speed. Presents hold chillies: more of them the further back you are. Or tuck in behind another kart for a second to catch its slipstream.</p>
+          <p><strong>Boosts:</strong> drive over the orange arrows for a burst of speed. Or tuck in behind another kart for a second to catch its slipstream.</p>
+          <p><strong>Energy balls:</strong> presents hold up to three, more the further back you are. Fire one and it chases the next kart in front, or one behind if you are winning. A hit spins them out. The other two shoot back: when you hear the beeps, swerve!</p>
           <p><strong>Perfect start:</strong> press drive just as the third light comes on.</p>
           <p><strong>Where to go:</strong> follow the blue line. Roads closed off with cones are not part of the lap.</p>
           <p>One lap, about 2 km, starting and finishing at the end of Maia Place. Keep to the road: grass is slow, slower cars keep left, and the clock only counts if you follow the route. There are five secret awards to find.</p>
@@ -339,9 +340,9 @@ export class Hud {
   }
   private kartColor: string;
 
-  update(o: { fraction: number; place: string; ticks: number; best: number | null; progress: number; speed: number; charge: number; boosting: boolean; kart: { x: number; z: number }; ghost: { x: number; z: number } | null; rivals: { x: number; z: number; color: string }[]; standing: number; chillies: number }) {
+  update(o: { fraction: number; place: string; ticks: number; best: number | null; progress: number; speed: number; charge: number; boosting: boolean; kart: { x: number; z: number }; ghost: { x: number; z: number } | null; rivals: { x: number; z: number; color: string }[]; standing: number; balls: number }) {
     if (this.last.standing !== o.standing) { this.standEl.innerHTML = `${o.standing}<small>${ORDINAL[o.standing].slice(1)}</small>`; this.standEl.className = `standing p${o.standing}`; this.last.standing = o.standing; }
-    if (this.last.held !== o.chillies) { this.heldEl.hidden = !o.chillies; this.heldEl.innerHTML = `${'🌶️'.repeat(o.chillies)} <span class="key">E</span>`; this.last.held = o.chillies; }
+    if (this.last.held !== o.balls) { this.heldEl.hidden = !o.balls; this.heldEl.innerHTML = `${'<i class="orb"></i>'.repeat(o.balls)} <span class="key">E</span>`; this.last.held = o.balls; }
     const lap = `${Math.floor(o.fraction * 100)}<small>%</small>`;
     if (this.placeEl.textContent !== o.place) this.placeEl.textContent = o.place;
     if (lap !== this.last.lap) { this.lapEl.innerHTML = lap; this.last.lap = lap; }

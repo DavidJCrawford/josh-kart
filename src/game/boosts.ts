@@ -7,15 +7,14 @@ const PADS: [number, number][] = [[112, 0.35], [232, -0.3], [452, 0.35], [610, 0
 /** Rows of three presents. */
 const ROWS = [168, 484, 832, 1062, 1385, 1705];
 const PAD = { hl: 2.6, hw: 1.35, mul: 1.36, time: 0.9 };
-export const CHILLI = { mul: 1.45, time: 1.35 };
 const DRAFT = { near: 2.4, far: 13, across: 1.5, speed: 22, need: 1.0, mul: 1.2, time: 0.9 };
 const BACK = 1.2; // seconds until a present shows again; a kart right behind still gets one
 
 /** A racer as far as boosts are concerned. */
-export interface Racer { kart: Kart; chillies: number }
+export interface Racer { kart: Kart; balls: number }
 export interface BoostEvents { pad(r: Racer): void; present(r: Racer, x: number, z: number, got: number): void; draft(r: Racer): void }
 
-/** Mario Kart style speed-ups: arrows on the road, presents with chillies inside, and slipstreams. */
+/** Mario Kart style speed-ups: arrows on the road, presents with energy balls inside, and slipstreams. */
 export class Boosts {
   readonly group = new THREE.Group();
   readonly pads: { x: number; z: number; tx: number; tz: number }[];
@@ -63,7 +62,7 @@ export class Boosts {
 
   reset() { for (const b of this.boxes) { b.gone = 0; b.had.clear(); } this.draft.clear(); }
 
-  /** One fixed step. `place(r)` is the racer's position in the race, from 1: further back gets more chillies. */
+  /** One fixed step. `place(r)` is the racer's position in the race, from 1: further back gets more energy balls. */
   step(racers: Racer[], place: (r: Racer) => number, ev: BoostEvents) {
     for (const b of this.boxes) if (b.gone > 0) b.gone = Math.max(0, b.gone - DT);
     for (const r of racers) {
@@ -76,7 +75,7 @@ export class Boosts {
         const near = (b.x - k.x) ** 2 + (b.z - k.z) ** 2;
         if (near > 20 * 20) b.had.delete(r);
         if (near > 1.75 * 1.75 || b.had.has(r)) continue;
-        b.had.add(r); b.gone = BACK; const got = Math.min(3, place(r)); r.chillies = Math.max(r.chillies, got); ev.present(r, b.x, b.z, got);
+        b.had.add(r); b.gone = BACK; const got = Math.min(3, place(r)); r.balls = Math.max(r.balls, got); ev.present(r, b.x, b.z, got);
       }
       // slipstream: stay close behind another kart for a second
       let behind = false; const c = Math.cos(k.heading), s = Math.sin(k.heading);

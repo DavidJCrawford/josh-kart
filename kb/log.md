@@ -6,3 +6,4 @@
 * **Addition**: ADR-006, private by default.
 * **Update**: ADR-006, now public: the owner chose to publish the game and the repository.
 * **Addition**: ADR-007, rivals and boosts. **Update**: kart physics, for the faster kart.
+* **Update**: ADR-007 and kart physics, for energy balls and tougher rivals.

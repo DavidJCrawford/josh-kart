@@ -35,6 +35,8 @@ const TUNE = {
 
 export interface Controls { throttle: number; brake: number; steer: number; drift: boolean }
 
+const SPUN: Controls = { throttle: 0, brake: 0, steer: 0, drift: false };
+
 export class Kart {
   x = 0; z = 0; heading = 0;
   vx = 0; vz = 0;
@@ -47,6 +49,8 @@ export class Kart {
   boostTime = 0;
   /** scales top speed: how rivals keep the race close (always 1 for the player) */
   topMul = 1;
+  /** spinning out after an energy ball: seconds left, how long it lasts, and seconds until it can happen again */
+  stun = 0; stunFor = 1; safe = 0;
   boostMul = 1;
   steerVis = 0;
   /** 0..1 how sideways the kart is sliding, for effects/audio */
@@ -58,15 +62,24 @@ export class Kart {
 
   place(x: number, z: number, heading: number) {
     this.x = this.px = x; this.z = this.pz = z; this.heading = this.ph = heading;
-    this.vx = this.vz = 0; this.drifting = false; this.driftTime = 0; this.boostTime = 0; this.slip = 0;
+    this.vx = this.vz = 0; this.drifting = false; this.driftTime = 0; this.boostTime = 0; this.slip = 0; this.stun = this.safe = 0;
   }
+
+  /** Hit by an energy ball: spin out, unless it only just happened. */
+  zap(time: number, safe: number) {
+    if (this.safe > 0) return false;
+    this.stun = this.stunFor = time; this.safe = time + safe; this.boostTime = 0; this.drifting = false; this.driftTime = 0;
+    return true;
+  }
+  /** how far round the spin-out has turned the kart, for drawing */
+  get spinAngle() { return this.stun > 0 ? (1 - (this.stun / this.stunFor) ** 1.6) * Math.PI * 4 : 0; }
 
   get speed() { return Math.hypot(this.vx, this.vz); }
   get forwardSpeed() { return this.vx * Math.cos(this.heading) + this.vz * Math.sin(this.heading); }
 
   startBoost() { this.boostTime = TUNE.startBoostTime; this.boostMul = TUNE.startBoostMul; }
 
-  /** Any speed-up: pads, chillies, slipstreams. A stronger one is never replaced by a weaker one. */
+  /** Any speed-up: pads and slipstreams. A stronger one is never replaced by a weaker one. */
   boost(mul: number, time: number) {
     if (this.boostTime > 0 && this.boostMul > mul) { this.boostTime = Math.max(this.boostTime, time * 0.6); return; }
     this.boostMul = mul; this.boostTime = Math.max(this.boostTime, time);
@@ -74,6 +87,8 @@ export class Kart {
 
   step(c: Controls, track: Track, colliders: Colliders) {
     this.px = this.x; this.pz = this.z; this.ph = this.heading;
+    if (this.safe > 0) this.safe -= DT;
+    if (this.stun > 0) { this.stun -= DT; c = SPUN; const k = Math.exp(-1.25 * DT); this.vx *= k; this.vz *= k; }
     this.surface = track.surfaceAt(this.x, this.z);
     const base = SURFACES[this.surface];
     const sp = base;
@@ -86,7 +101,7 @@ export class Kart {
     // boost
     if (this.boostTime > 0) this.boostTime -= DT;
     const boosting = this.boostTime > 0;
-    const strong = boosting && this.boostMul >= TUNE.strong; // pads and chillies shrug off the grass
+    const strong = boosting && this.boostMul >= TUNE.strong; // pads shrug off the grass
     const top = (strong ? SURFACES[Surface.Asphalt].top : sp.top) * (boosting ? this.boostMul : 1) * this.topMul;
 
     // longitudinal

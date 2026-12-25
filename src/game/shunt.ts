@@ -108,6 +108,17 @@ export class Shunt {
     return out;
   }
 
+  /** An energy ball going past or bursting: throw every car close by outwards. */
+  blast(x: number, z: number, reach: number, power: number) {
+    const push = (b: Body) => {
+      const dx = b.x - x, dz = b.z - z, d = Math.hypot(dx, dz); if (d > reach + 1 || b.y > 0.5) return;
+      const f = (power * (1.2 - d / (reach + 1))) / b.mass, u = d > 0.1 ? 1 / d : 0;
+      this.kick(b, dx * u * f, dz * u * f, -dx * 0.3, dz * 0.3); b.vy = Math.max(b.vy, 2.2);
+    };
+    for (const c of this.traffic) push(c);
+    this.near(x, z, push);
+  }
+
   /** Two cars touching: each is a pair of circles, nose and tail. */
   private pair(a: Body, b: Body) {
     if (Math.abs(a.x - b.x) > 6 || Math.abs(a.z - b.z) > 6) return;

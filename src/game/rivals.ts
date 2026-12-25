@@ -16,13 +16,13 @@ export function follow(k: Kart, track: Track, idx: number, side: number, grip: n
 /** How the other two karts drive. They use the player's own physics, so they slide, bump and get boosts the same way. */
 export const RIVAL = {
   /** where each likes to be compared with the player, m: one leads, one hangs around to be raced */
-  want: [16, -5],
+  want: [20, 2],
   /** how fast each takes bends */
-  grip: [23, 20],
+  grip: [27, 24],
   /** easing off when ahead and pushing when behind: change of top speed per metre, and its limits */
-  ease: 0.0045, slowest: 0.64, fastest: 1.08,
-  /** seconds each holds on to a chilli before using it */
-  patience: [1.2, 2.6],
+  ease: 0.004, slowest: 0.7, fastest: 1.15,
+  /** seconds between picking up or firing an energy ball and firing the next, and how close the kart in front must be, m (they only shoot each other when closer than `spare`) */
+  patience: [4, 5.5], range: [6, 60], spare: 22,
   /** where each likes to drive across the road */
   line: [-0.3, 0.3],
 };
@@ -36,7 +36,7 @@ export class Rival {
   idx = 0;
   /** race ticks at the finish line */
   finished = 0;
-  chillies = 0;
+  balls = 0;
   private hold = 0; private side = 0; private plan = 0; private stuck = 0;
   private c: Controls = { throttle: 0, brake: 0, steer: 0, drift: false };
   constructor(readonly n: number, private track: Track) { this.reset(); }
@@ -44,7 +44,7 @@ export class Rival {
   reset() {
     const [back, right] = GRID.rivals[this.n], i = this.track.start - back, s = this.track.samples[i];
     this.kart.place(s.x - s.tz * right, s.z + s.tx * right, Math.atan2(s.tz, s.tx));
-    this.kart.topMul = 1; this.idx = i; this.finished = this.chillies = this.hold = this.stuck = this.plan = 0; this.side = RIVAL.line[this.n];
+    this.kart.topMul = 1; this.idx = i; this.finished = this.balls = this.hold = this.stuck = this.plan = 0; this.side = RIVAL.line[this.n];
   }
   get controls() { return this.c; }
 
@@ -69,7 +69,7 @@ export class Rival {
   }
 
   /** One fixed step of driving. `gap` is how far ahead of the player it is. */
-  drive(gap: number, racing: boolean, cars: Body[], karts: Kart[], use: (k: Kart) => void) {
+  drive(gap: number, racing: boolean, cars: Body[], karts: Kart[], inRange: (near: number, far: number) => boolean, fire: () => void) {
     const k = this.kart, c = this.c;
     if (!racing) { c.throttle = c.brake = c.steer = 0; return c; }
     this.idx = this.track.nearestLocal(k.x, k.z, this.idx);
@@ -81,11 +81,10 @@ export class Rival {
     if (this.plan-- <= 0) { this.plan = 9; this.choose(cars, karts); }
     k.topMul = Math.max(RIVAL.slowest, Math.min(RIVAL.fastest, 1 - (gap - RIVAL.want[this.n]) * RIVAL.ease));
     follow(k, this.track, this.idx, this.side, RIVAL.grip[this.n] * Math.min(1, k.topMul), c);
-    // spend a chilli on a clear straight
-    this.hold = this.chillies ? this.hold + DT : 0;
-    if (this.chillies && this.hold > RIVAL.patience[this.n] && gap < RIVAL.want[this.n] + 12 && Math.abs(c.steer) < 0.25 && c.throttle && k.boostTime <= 0) { this.chillies--; this.hold = 0; use(k); }
+    this.hold = this.balls ? this.hold + DT : 0;
+    if (this.balls && this.hold > RIVAL.patience[this.n] && Math.abs(c.steer) < 0.4 && k.stun <= 0 && inRange(RIVAL.range[0], RIVAL.range[1])) { this.balls--; this.hold = 0; fire(); }
     // wedged against something: back on the road
-    this.stuck = k.speed < 2.5 ? this.stuck + DT : 0;
+    this.stuck = k.speed < 2.5 && k.stun <= 0 ? this.stuck + DT : 0;
     const s = this.track.samples[this.idx];
     if (this.stuck > 2 || Math.hypot(k.x - s.x, k.z - s.z) > s.halfWidth + 14) { k.place(s.x, s.z, Math.atan2(s.tz, s.tx)); this.stuck = 0; }
     return c;

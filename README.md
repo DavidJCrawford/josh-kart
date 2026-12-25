@@ -4,7 +4,7 @@ A racing game made for Josh. Race two rivals over one flat-out lap from home, ro
 
 ![Chasing a rival to the finish line](docs/finish.jpg)
 
-About 1.9 km. Follow the blue line, grab the chillies, beat your ghost, and find the five secret awards.
+About 1.9 km. Follow the blue line, fire energy balls, beat your ghost, and find the five secret awards.
 
 **[Play it](https://davidjcrawford.github.io/josh-kart/)**
 
@@ -25,7 +25,7 @@ Then open the address it prints.
 | Brake, reverse | ↓ or S | LT / B | Brake |
 | Steer | ← → or A D | left stick | ◀ ▶ |
 | Drift (hold, then release for a turbo) | Space | RB / X | Drift |
-| Use a chilli | E or Enter | LB | 🌶️ |
+| Fire an energy ball | E or Enter | LB | Glowing button |
 | Back on track | R | Y | Back on track |
 | Pause / restart | Esc / Backspace | Start / Select | ❚❚ |
 
