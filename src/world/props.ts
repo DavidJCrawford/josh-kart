@@ -147,7 +147,6 @@ export function buildProps(b: Builder, s: Signs, track: Track, masks: Masks) {
   for (const [x, z, n] of [[-289.2, -131.6, 7], [-289.4, -124, 6], [-288.6, -106, 7], [-279.6, -159.4, 6], [-270.8, -126, 5], [-271.6, -104.8, 5], [-270.6, -95.6, 5], [-294.8, -152.8, 5]]) for (let i = 0; i < n; i++) { const X = x + (r() - 0.5) * 2.2, Z = z + (r() - 0.5) * 4; if (lawn(X, Z, 0.3)) (i % 2 ? tussock : flax)(b, X, Z, r, 0.6 + r() * 0.4); }
   for (const k of [-0.8, 0.9]) { const x = -276.6 + k, z = -160.2; b.cyl(x, 0, z, 0.2, 0.3, 0.5, 10, 0x4a4d50); flax(b, x, z, r, 0.7); }
   boat(b, -265.9, -141.3, Math.PI + 0.1);
-  s.add({ bg: '#e0402f', fg: '#ffffff', text: "JOSH'S\nPIT LANE", icon: '🏁', border: '#ffffff' }, -287.2, 0.95, -137.0, 0.75, 1.7, 0.85); b.box(-287.24, 0, -137.04, 0.03, 1.38, 0.85, 0.75, 0x1d2547);
   // the school: silver arch, banner, signs, and flax beds in the car park
   silverArch(b, -26.6, 58.2, 0.4); { const x = -40.5, z = 40; b.cyl(x, 0, z, 0.05, 0.05, 4.4, 8, 0xc9cdd0, PAT.gloss); for (const f of [0, Math.PI]) s.add({ bg: '#1d2a55', fg: '#ffffff', text: 'HAERE\nMAI', sub: 'welcome', accent: '#e8622a' }, x, 2.7, z + (f ? -0.65 : 0.65) * 0 + 0.55, f, 1.0, 2.8); }
   { let n = 0; for (let i = 0; i < 5000 && n < 210; i++) { const x = -68 + r() * 62, z = 28 + r() * 108; if (lawn(x, z, 0.5) && sdf(G, 0, x, z) > -3.2 && x > -26 - (z - 40) * 0.42) { (r() < 0.75 ? flax : tussock)(b, x, z, r, 1 + r() * 0.6); n++; } } }

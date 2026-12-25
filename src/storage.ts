@@ -1,6 +1,8 @@
+import type { VehicleId } from './game/vehicles';
+
 /** Versioned localStorage. Bump TRACK_VERSION when physics or the track change (bests and ghosts reset; the profile is kept). */
 const PROFILE_VERSION = 'v1';
-const TRACK_VERSION = 'v3';
+const TRACK_VERSION = 'v4';
 /** `joshkart` is the game's first name. Keep it: changing it would lose everyone's times, awards and settings. */
 const key = (k: string) => `joshkart.${k === 'profile' || k === 'awards' ? PROFILE_VERSION : TRACK_VERSION}.${k}`;
 
@@ -14,8 +16,8 @@ export const AWARDS: Record<AwardId, { name: string; how: string; icon: string }
   dizzy: { icon: '😵', name: 'Dizzy!', how: 'Went twice round the roundabout in one go' },
 };
 
-export interface Profile { nickname: string; kart: string; ghost: boolean; muted: boolean; seenHelp: boolean }
-export interface Best { totalTicks: number; splitTicks: number[]; races: number; date: string }
+export interface Profile { nickname: string; kart: string; vehicle: VehicleId; ghost: boolean; muted: boolean; seenHelp: boolean }
+export interface Best { totalTicks: number; splitTicks: number[]; races: number; date: string; /** what the best race was driven in, and so its ghost */ vehicle?: VehicleId }
 
 const read = <T>(k: string, fallback: T): T => {
   try { const v = localStorage.getItem(key(k)); return v ? { ...fallback, ...JSON.parse(v) } : fallback; } catch { return fallback; }
@@ -23,7 +25,7 @@ const read = <T>(k: string, fallback: T): T => {
 const write = (k: string, v: unknown) => { try { localStorage.setItem(key(k), JSON.stringify(v)); } catch { /* storage full or blocked */ } };
 
 export const store = {
-  profile: (): Profile => read('profile', { nickname: 'Josh', kart: 'rocket', ghost: true, muted: false, seenHelp: false }),
+  profile: (): Profile => read('profile', { nickname: 'Josh', kart: 'rocket', vehicle: 'bolt', ghost: true, muted: false, seenHelp: false }),
   saveProfile: (p: Profile) => write('profile', p),
   awards: (): AwardId[] => { try { const v = JSON.parse(localStorage.getItem(key('awards')) ?? '[]'); return Array.isArray(v) ? v : []; } catch { return []; } },
   /** Records an award; true if it is new. */

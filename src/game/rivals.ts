@@ -15,14 +15,16 @@ export function follow(k: Kart, track: Track, idx: number, side: number, grip: n
 
 /** How the other two karts drive. They use the player's own physics, so they slide, bump and get boosts the same way. */
 export const RIVAL = {
-  /** where each likes to be compared with the player, m: one leads, one hangs around to be raced */
-  want: [20, 2],
+  /** how far ahead of the player each tries to be, m, and in the last `sprint` metres, when a good finish can still beat them */
+  want: [26, 12], sprintWant: [14, 5], sprint: 260,
   /** how fast each takes bends */
-  grip: [27, 24],
-  /** easing off when ahead and pushing when behind: change of top speed per metre, and its limits */
-  ease: 0.0045, slowest: 0.62, fastest: 1.15,
+  grip: [33, 30],
+  /** easing off when too far ahead and chasing when behind: change of top speed per metre, and its limits */
+  ease: 0.008, slowest: 0.6, fastest: 1.5,
+  /** the most extra grip and pull a chasing rival gets */
+  help: 1.5,
   /** seconds between picking up or firing an energy ball and firing the next, and how close the kart in front must be, m (they only shoot each other when closer than `spare`) */
-  patience: [4, 5.5], range: [6, 60], spare: 22,
+  patience: [2.5, 3.5], range: [6, 70], spare: 14,
   /** where each likes to drive across the road */
   line: [-0.3, 0.3],
 };
@@ -44,7 +46,7 @@ export class Rival {
   reset() {
     const [back, right] = GRID.rivals[this.n], i = this.track.start - back, s = this.track.samples[i];
     this.kart.place(s.x - s.tz * right, s.z + s.tx * right, Math.atan2(s.tz, s.tx));
-    this.kart.topMul = 1; this.idx = i; this.finished = this.balls = this.hold = this.stuck = this.plan = 0; this.side = RIVAL.line[this.n];
+    this.kart.topMul = this.kart.help = 1; this.idx = i; this.finished = this.balls = this.hold = this.stuck = this.plan = 0; this.side = RIVAL.line[this.n];
   }
   get controls() { return this.c; }
 
@@ -79,8 +81,9 @@ export class Rival {
       return c;
     }
     if (this.plan-- <= 0) { this.plan = 9; this.choose(cars, karts); }
-    k.topMul = Math.max(RIVAL.slowest, Math.min(RIVAL.fastest, 1 - (gap - RIVAL.want[this.n]) * RIVAL.ease));
-    follow(k, this.track, this.idx, this.side, RIVAL.grip[this.n] * Math.min(1, k.topMul), c);
+    const last = this.track.finish - this.idx < RIVAL.sprint, chase = 1 + ((last ? RIVAL.sprintWant : RIVAL.want)[this.n] - gap) * RIVAL.ease;
+    k.topMul = Math.max(RIVAL.slowest, Math.min(RIVAL.fastest, chase)); k.help = Math.max(1, Math.min(RIVAL.help, chase));
+    follow(k, this.track, this.idx, this.side, RIVAL.grip[this.n] * Math.min(1, k.topMul) * k.help * (1 + (k.vehicle.grip - 4) * 0.08), c);
     this.hold = this.balls ? this.hold + DT : 0;
     if (this.balls && this.hold > RIVAL.patience[this.n] && Math.abs(c.steer) < 0.4 && k.stun <= 0 && inRange(RIVAL.range[0], RIVAL.range[1])) { this.balls--; this.hold = 0; fire(); }
     // wedged against something: back on the road
@@ -91,15 +94,15 @@ export class Rival {
   }
 }
 
-/** Karts are round and all weigh the same: push them apart and swap the speed they met at. Returns how hard the player was hit. */
+/** Karts are round: push them apart and trade speed, the heavier one giving way less. Returns how hard the player was hit. */
 export function bumpKarts(karts: Kart[], player: Kart) {
   let hard = 0;
   for (let i = 0; i < karts.length; i++) for (let j = i + 1; j < karts.length; j++) {
     const a = karts[i], b = karts[j], dx = a.x - b.x, dz = a.z - b.z, d = Math.hypot(dx, dz);
     if (d > 1.9 || d < 1e-6) continue;
-    const nx = dx / d, nz = dz / d, push = (1.9 - d) / 2, vn = (a.vx - b.vx) * nx + (a.vz - b.vz) * nz;
-    a.x += nx * push; a.z += nz * push; b.x -= nx * push; b.z -= nz * push;
-    if (vn < 0) { const q = -vn * 0.72; a.vx += nx * q; a.vz += nz * q; b.vx -= nx * q; b.vz -= nz * q; if (a === player || b === player) hard = Math.max(hard, -vn); }
+    const nx = dx / d, nz = dz / d, ma = a.vehicle.mass, mb = b.vehicle.mass, wa = (2 * mb) / (ma + mb), wb = 2 - wa, push = (1.9 - d) / 2, vn = (a.vx - b.vx) * nx + (a.vz - b.vz) * nz;
+    a.x += nx * push * wa; a.z += nz * push * wa; b.x -= nx * push * wb; b.z -= nz * push * wb;
+    if (vn < 0) { const q = -vn * 0.72; a.vx += nx * q * wa; a.vz += nz * q * wa; b.vx -= nx * q * wb; b.vz -= nz * q * wb; if (a === player || b === player) hard = Math.max(hard, -vn); }
   }
   return hard;
 }

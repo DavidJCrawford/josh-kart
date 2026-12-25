@@ -17,6 +17,11 @@
 - [x] Single floating crystals to collect them from
 - [x] Tougher rivals
 
+## Three karts
+- [x] Three different karts with their own handling, drivers and engine sounds
+- [x] Kart picker with stats and colours
+- [x] Much tougher rivals, driving the other two karts
+
 ## Ideas
 - [ ] Have Josh play it, then tune the speed and corners
 - [ ] Test on real phones and tablets

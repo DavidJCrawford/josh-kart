@@ -86,7 +86,7 @@ export class Shunt {
         if (vn < 0) { kart.vx -= vn * 1.25 * h.nx; kart.vz -= vn * 1.25 * h.nz; }
         return;
       }
-      const mk = 1;
+      const mk = kart.vehicle.mass;
       if (vn < 0) {
         const sp = kart.speed || 1, ux = kart.vx / sp, uz = kart.vz / sp;
         const j = (-(1 + SHUNT.bounce) * vn) / (1 / mk + 1 / b.mass), dv = (j / b.mass) * SHUNT.punch;

@@ -10,7 +10,7 @@ Proportions were judged by eye from photographs on Wikimedia Commons. The photos
 
 | In the game | Follows |
 |---|---|
-| Josh's kart | An original design in the classic cartoon style: fat nose, chunky tyres, chrome bumpers, flared exhausts, helmeted driver. No characters or badges from any other game |
+| Bolt, Zippy, Stomper | Original cartoon designs: a winged racer, a wind-up bug and a monster buggy. No characters or badges from any other game |
 | Hatch, sedan, SUV | Toyota Aqua, Corolla, RAV4 |
 | Ute, van, electric | Ford Ranger double cab (2022), Toyota HiAce, Model 3 |
 

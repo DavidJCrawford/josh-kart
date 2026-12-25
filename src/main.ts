@@ -10,7 +10,8 @@ import { placeAt } from './game/places';
 import { Quests } from './game/quests';
 import { TouchControls, goFullscreenLandscape, isTouchDevice, rotatePrompt } from './ui/touch';
 import { DT, Kart, type Controls } from './game/physics';
-import { brakeGlow, makeKart, kartById, KARTS, type KartView } from './game/kart-model';
+import { brakeGlow, kartById, KARTS, kartThumbs, makeKart, type KartStyle, type KartView } from './game/kart-model';
+import { vehicleById, VEHICLES, type VehicleId } from './game/vehicles';
 import { Particles, SkidMarks } from './game/effects';
 import { Blasts } from './game/blasts';
 import { Boosts, type Racer } from './game/boosts';
@@ -103,26 +104,31 @@ const racers: Racer[] = [me, ...rivals], allKarts = racers.map(r => r.kart);
 const blasts = new Blasts(track, r => (r === me ? race?.progressIdx ?? 0 : (r as Rival).idx));
 scene.add(blasts.group);
 let rivalViews: KartView[] = [];
-let rivalStyles = KARTS.slice(1, 3);
+let rivalStyles: KartStyle[] = KARTS.slice(1, 3);
+/** each kart's usual colour when a rival drives it; orange if the player has taken that one */
+const RIVAL_COLOUR: Record<VehicleId, string> = { bolt: 'splash', zippy: 'sunny', stomper: 'pickle' };
 let kartView: KartView;
 let ghostView: KartView;
 let builtFor = '';
-/** (Re)build the player's vehicle and the ghost. */
+/** (Re)build the player's kart, the ghost (in whatever the best race was driven in) and the rivals, who take the other two karts. */
 function buildKartViews() {
-  const k = profile.kart;
+  const ghostVehicle = store.best()?.vehicle ?? profile.vehicle, k = `${profile.kart}/${profile.vehicle}/${ghostVehicle}`;
+  kart.vehicle = vehicleById(profile.vehicle);
+  sfx.setVehicle(kart.vehicle.id);
   if (k === builtFor) return;
   builtFor = k;
   if (kartView) { scene.remove(kartView.root); kartView.dispose(); }
   if (ghostView) { scene.remove(ghostView.root); ghostView.dispose(); }
   const style = kartById(profile.kart);
-  kartView = makeKart(style);
-  ghostView = makeKart(style, true);
+  kartView = makeKart(style, kart.vehicle.id);
+  ghostView = makeKart(style, ghostVehicle, true);
   ghostView.root.visible = false;
   scene.add(kartView.root, ghostView.root);
-  // two rivals in colours that are easy to tell from the player's
-  rivalStyles = ['splash', 'pickle', 'sunny'].filter(id => id !== k).slice(0, 2).map(kartById);
+  const others = VEHICLES.filter(v => v !== kart.vehicle);
+  rivals.forEach((r, i) => (r.kart.vehicle = others[i]));
+  rivalStyles = others.map(v => kartById(RIVAL_COLOUR[v.id] === profile.kart ? 'tangerine' : RIVAL_COLOUR[v.id]));
   for (const v of rivalViews) { scene.remove(v.root); v.dispose(); }
-  rivalViews = rivalStyles.map(s => makeKart(s, false, 512));
+  rivalViews = rivalStyles.map((s, i) => makeKart(s, others[i].id, false, 512));
   scene.add(...rivalViews.map(v => v.root));
 }
 buildKartViews();
@@ -164,7 +170,7 @@ function toTitle() {
     best: store.best(),
     awards: store.awards(),
     returning: !!profile.nickname,
-    onRace: () => { sfx.unlock(); profile.nickname ? startRace() : toGarage(true); },
+    onRace: () => { sfx.unlock(); profile.nickname ? toPicker() : toGarage(true); },
     onGarage: () => { sfx.unlock(); toGarage(false); },
     onHelp: () => ui.help(toTitle),
   });
@@ -176,14 +182,28 @@ function toGarage(firstTime: boolean) {
   ui.garage(profile, {
     firstTime,
     onBack: toTitle,
-    onColour: id => { profile = { ...profile, kart: id }; buildKartViews(); poseKartView(kartView, kart.x, kart.z, kart.heading); },
     onDone: p => {
       profile = p;
       store.saveProfile(profile);
       sfx.setMuted(profile.muted);
-      buildKartViews();
-      startRace();
+      toPicker();
     },
+  });
+}
+
+const thumbs = new Map<string, Record<VehicleId, string>>();
+/** Choose a kart and its colour. */
+function toPicker() {
+  mode = 'menu';
+  race = null;
+  hud?.destroy(); hud = null;
+  ghostView.root.visible = false;
+  const p = gridPose(); kart.place(p.x, p.z, p.heading);
+  resetSideQuests();
+  ui.picker(profile, {
+    thumbs: c => { let q = thumbs.get(c); if (!q) thumbs.set(c, (q = kartThumbs(kartById(c)))); return q; },
+    onBack: toTitle,
+    onGo: q => { profile = q; store.saveProfile(profile); buildKartViews(); startRace(); },
   });
 }
 
@@ -239,10 +259,11 @@ function onFinish() {
     splitTicks: newBestRace ? splits : prev!.splitTicks,
     races: (prev?.races ?? 0) + 1,
     date: newBestRace ? new Date().toISOString() : prev!.date,
+    vehicle: newBestRace ? profile.vehicle : prev!.vehicle ?? profile.vehicle,
   });
   if (newBestRace) store.saveGhost(race.recording());
   lastResults = {
-    nickname: profile.nickname, kartName: `${kartById(profile.kart).name} kart`, totalTicks: total, splitTicks: splits, previousSplits: prev?.splitTicks ?? null,
+    nickname: profile.nickname, kartName: `${kartById(profile.kart).name} ${kart.vehicle.name}`, totalTicks: total, splitTicks: splits, previousSplits: prev?.splitTicks ?? null,
     newBestRace, previousBest: prev?.totalTicks ?? null, awards: [...raceAwards], place: standing(me),
   };
 }
@@ -251,7 +272,7 @@ function showResults() {
   if (!lastResults) return;
   mode = 'results';
   hud?.destroy(); hud = null;
-  ui.results(lastResults, { onShare: openShare, onAgain: startRace, onGarage: () => toGarage(false) });
+  ui.results(lastResults, { onShare: openShare, onAgain: startRace, onGarage: toPicker });
 }
 
 let shareUrl: string | null = null;
@@ -328,8 +349,9 @@ function effects(dt: number) {
   const sp = kart.speed;
   const onDirt = kart.surface === Surface.Gravel, onGrass = kart.surface === Surface.Grass;
   const sliding = kart.drifting || kart.slip > 0.45;
+  const rear = kartView.shape.rear;
   for (const side of [0, 1] as const) {
-    const w = wheelWorld(-0.82, side ? 0.76 : -0.76, tmpV);
+    const w = wheelWorld(rear.x, side ? rear.z : -rear.z, tmpV);
     if (sliding && sp > 5 && !onGrass) skids.add(side, w, onDirt ? 0.6 : 0.9);
     else skids.add(side, null, 0);
     const rate = dt * 60;
@@ -343,10 +365,10 @@ function effects(dt: number) {
     }
   }
   // flames from the exhausts of anyone boosting
-  for (const k of allKarts) if (k.boostTime > 0) for (const side of [-0.36, 0.36]) if (Math.random() < dt * 60) {
-    const w = wheelWorld(-1.55, side, tmpV, k), strong = k.boostMul > 1.3;
-    particles.emit(w.x, 0.7, w.z, k.vx * 0.55, 0.5, k.vz * 0.55, Math.random() < 0.5 ? 0xffd23f : strong ? 0xff5a1f : 0xff9a2e, strong ? 0.7 : 0.5, 0.22, -1.5);
-  }
+  allKarts.forEach((k, i) => { if (k.boostTime > 0) for (const s of [-1, 1]) if (Math.random() < dt * 60) {
+    const [fx, fy, fz] = (i ? rivalViews[i - 1] : kartView).shape.flame, w = wheelWorld(fx, fz * s, tmpV, k), strong = k.boostMul > 1.3;
+    particles.emit(w.x, fy, w.z, k.vx * 0.55, 0.5, k.vz * 0.55, Math.random() < 0.5 ? 0xffd23f : strong ? 0xff5a1f : 0xff9a2e, strong ? 0.7 : 0.5, 0.22, -1.5);
+  } });
   // tyre smoke from cars being shoved sideways
   for (const b of shunt.moving) if (b.y < 0.05 && Math.hypot(b.vx, b.vz) > 5 && Math.random() < dt * 34) {
     const end = Math.random() < 0.5 ? 1.3 : -1.3, side = Math.random() < 0.5 ? 0.8 : -0.8, c = Math.cos(b.h), s = Math.sin(b.h);
@@ -369,6 +391,7 @@ function showKart(v: KartView, k: Kart, c: Controls, a: number, dt: number) {
   v.body.rotation.z = Math.max(-0.03, Math.min(0.03, (c.brake * 0.02 - c.throttle * 0.008) * Math.min(1, speed / 8))) + (k.boostTime > 0 ? 0.045 : 0);
   v.frontWheels.forEach(w => (w.rotation.y = -k.steerVis * 0.45));
   v.wheels.forEach(w => (w.o.rotation.z -= (k.forwardSpeed * dt) / w.r));
+  if (v.key) v.key.rotation.x -= (4 + k.speed * 0.5) * dt;
   // the driver leans into corners and forward under braking
   v.driver.rotation.x += (k.steerVis * Math.min(1, speed / 12) * 0.16 - v.driver.rotation.x) * Math.min(1, dt * 9);
   v.driver.rotation.y += (-k.steerVis * 0.22 - v.driver.rotation.y) * Math.min(1, dt * 9);

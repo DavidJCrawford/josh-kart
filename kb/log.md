@@ -2,6 +2,7 @@
 
 ## 2026-12-26
 
+* **Addition**: ADR-008, three karts. **Update**: ADR-007, kart physics and car models, for tougher rivals and the new karts.
 * **Update**: ADR-007, single crystals instead of rows of presents, each giving one energy ball.
 * **Update**: renamed from Josh Kart to Flagstaff Racers (ADR-006).
 

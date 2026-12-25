@@ -4,6 +4,8 @@ A racing game made for Josh. Race two rivals over one flat-out lap from home, ro
 
 ![Chasing a rival to the finish line](docs/finish.jpg)
 
+Pick from three karts: Bolt is fastest, Zippy corners best and Stomper shrugs off the grass.
+
 About 1.9 km. Follow the blue line, fire energy balls, beat your ghost, and find the five secret awards.
 
 **[Play it](https://davidjcrawford.github.io/flagstaff-racers/)**

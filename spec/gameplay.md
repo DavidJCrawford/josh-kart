@@ -9,15 +9,23 @@
 - The standing (1st, 2nd, 3rd) shows during the race and on the results, with a trophy for a win.
 - The best lap is saved as a ghost and replayed as a faint kart.
 
-## The kart
-One cartoon kart, no picker: the Race button goes straight to the grid. The garage offers six colours, a nickname (Josh by default), ghost and sound. The driver leans into corners.
+## The karts
+Race opens the kart picker: three cards with a picture and stats, and six colours. Choosing the selected card again, or Race!, goes to the grid. The choice is remembered. Settings holds the nickname (Josh by default), ghost and sound.
+
+| Kart | Looks | Top speed | Acceleration | Grip | Also |
+|---|---|---|---|---|---|
+| Bolt | Long, low racer with wings and one big jet pipe | 5 | 3 | 4 | Slower on grass and gravel |
+| Zippy | Round wind-up bug with headlamp eyes and a turning key | 3 | 5 | 5 | Turns sharpest; light, so easily shoved |
+| Stomper | Monster buggy with huge tyres, teeth and exhaust stacks | 4 | 4 | 3 | Heavy; much faster on grass and gravel; charges mini-turbos sooner |
+
+Each has its own driver (fin, feelers or horns on the helmet) and engine sound. Drivers lean into corners. Stats are in `game/vehicles.ts`.
 
 ## Rivals
-Two computer-driven karts, blue and green (yellow steps in if the player picks one of those). They use the player's own physics: they slide, get bumped, hit traffic and collect boosts. They pick the clearest line past anything slower.
+Two computer-driven karts take the two karts the player did not pick: Bolt in blue, Zippy in yellow, Stomper in green, or orange if the player has that colour. They use the same physics: they slide, get bumped, hit traffic and collect boosts. They pick the clearest line past anything slower.
 
-They keep the race close. A rival well ahead eases off (down to 62% of top speed, with gentler cornering) and one that has dropped behind pushes (up to 115%). They corner harder than most players. A quick, clean lap is a photo finish; an ordinary one usually loses by about a second; a slow one finishes within about three. After finishing they park in the turning circle. Tuning is in `RIVAL` in `game/rivals.ts`.
+They are meant to be hard to beat. Each tries to sit a little ahead of the player. One that falls behind chases with up to 50% more speed, grip and pull; one too far ahead eases off (down to 60%). Over the last 260 m they aim for a smaller lead, so a strong finish can still win. An excellent lap wins or loses by under a second, and an ordinary one usually loses. After finishing they park in the turning circle. Tuning is in `RIVAL` in `game/rivals.ts`.
 
-Karts bump each other apart. Only an energy ball spins one out.
+Karts bump each other apart, the heavier one giving way less. Only an energy ball spins one out.
 
 ## Boosts
 | Boost | How | Effect |
@@ -50,7 +58,7 @@ Tuning is in `BLAST` in `game/blasts.ts`.
 Locked third-person chase view, no toggle. About 7 m back and 3 m up, dropping back and widening with speed, leaning a little in corners. It never enters a building, and foliage near it dissolves.
 
 ## Handling
-Quick and very grippy, to suit tight suburban corners. Top speeds: asphalt 41 m/s (148 km/h), footpath 36, gravel 26, grass 22. Boosts go past 200 km/h. Hold drift through a corner for a mini-turbo (0.7 s blue, 1.4 s orange).
+Quick and very grippy, to suit tight suburban corners. Top speeds before each kart's own differences: asphalt 41 m/s (148 km/h), footpath 36, gravel 26, grass 22. Bolt reaches 153 km/h and Zippy 142. Boosts go past 200 km/h. Hold drift through a corner for a mini-turbo (0.7 s blue, 1.4 s orange).
 
 ## Traffic
 Ten slow cars drive the lap keeping left. Instead of turning into Maia Place they carry on along Borman Road, so the finish is clear. They brake for the karts and each other. Hitting one earns a toot and shunts it (below).

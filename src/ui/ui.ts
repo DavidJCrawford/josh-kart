@@ -1,5 +1,6 @@
 import type { Input, UiAction } from '../game/input';
 import { KARTS, kartById } from '../game/kart-model';
+import { VEHICLES, type VehicleId } from '../game/vehicles';
 import { fmt } from '../game/race';
 import { SPLIT_NAMES } from '../game/places';
 import type { Track } from '../game/track';
@@ -103,7 +104,7 @@ export class UI {
           ${o.awards.length ? `<div class="awards">${o.awards.map(a => `<span class="award" title="${esc(AWARDS[a].how)}">${AWARDS[a].icon} ${esc(AWARDS[a].name)}</span>`).join('')}</div>` : ''}
           <div class="actions">
             <button class="btn primary" data-a="race" autofocus>${o.returning ? 'Race' : 'Start'}</button>
-            <button class="btn ghost" data-a="garage">Garage</button>
+            <button class="btn ghost" data-a="garage">Settings</button>
             <button class="btn ghost" data-a="help">How to play</button>
           </div>
         </div>
@@ -115,36 +116,27 @@ export class UI {
     this.show(el, null);
   }
 
-  garage(p: Profile, o: { onDone: (p: Profile) => void; onColour: (id: string) => void; onBack: () => void; firstTime: boolean }) {
+  garage(p: Profile, o: { onDone: (p: Profile) => void; onBack: () => void; firstTime: boolean }) {
     const profile = { ...p };
     const el = h(`
-      <section class="screen scrim" aria-label="Garage">
+      <section class="screen scrim" aria-label="Settings">
         <div class="panel">
-          <h2>Garage</h2>
+          <h2>Settings</h2>
           <label class="label" for="nick">Nickname (printed on your share picture)</label>
           <input id="nick" class="field" maxlength="12" autocomplete="off" spellcheck="false" placeholder="e.g. Zoomer" value="${esc(profile.nickname)}" />
           <p class="hint">Use a nickname, not your full name.</p>
-          <span class="label" style="margin-top:var(--s4)">Kart colour</span>
-          <div class="colours">
-            ${KARTS.map(k => `<button class="colour" data-k="${k.id}" aria-pressed="${k.id === profile.kart}" aria-label="${k.name}" title="${k.name}" style="background:${hex(k.body)};color:${hex(k.accent)}">${k.number}</button>`).join('')}
-          </div>
           <div class="row" style="margin-top:var(--s4);gap:var(--s6)">
             <button class="toggle" role="switch" data-t="ghost" aria-checked="${profile.ghost}"><span class="track"></span>Race my ghost</button>
             <button class="toggle" role="switch" data-t="sound" aria-checked="${!profile.muted}"><span class="track"></span>Sound</button>
           </div>
           <div class="actions">
-            <button class="btn primary" data-a="go">Race!</button>
+            <button class="btn primary" data-a="go">Choose your kart</button>
             ${o.firstTime ? '' : '<button class="btn" data-a="back">Back</button>'}
           </div>
         </div>
       </section>`);
     const nick = el.querySelector<HTMLInputElement>('#nick')!;
     nick.addEventListener('keydown', e => { if (e.code === 'Enter') (el.querySelector('[data-a=go]') as HTMLElement).click(); });
-    el.querySelectorAll<HTMLElement>('.colour').forEach(c => c.addEventListener('click', () => {
-      profile.kart = c.dataset.k!;
-      el.querySelectorAll('.colour').forEach(x => x.setAttribute('aria-pressed', String(x === c)));
-      o.onColour(profile.kart);
-    }));
     el.querySelectorAll<HTMLElement>('.toggle').forEach(t => t.addEventListener('click', () => {
       const on = t.getAttribute('aria-checked') !== 'true';
       t.setAttribute('aria-checked', String(on));
@@ -159,6 +151,52 @@ export class UI {
     if (document.documentElement.classList.contains('touch')) { /* phones: no automatic focus (keyboard + zoom) */ }
     else if (!profile.nickname) requestAnimationFrame(() => nick.focus());
     else requestAnimationFrame(() => el.querySelector<HTMLElement>('[data-a=go]')!.focus());
+  }
+
+  /** Before a race: pick one of the three karts (with stats) and a colour. */
+  picker(p: Profile, o: { thumbs: (colour: string) => Record<VehicleId, string>; onGo: (p: Profile) => void; onBack: () => void }) {
+    const profile = { ...p }, pips = (n: number) => Array.from({ length: 5 }, (_, i) => `<i class="${i < n ? 'on' : ''}"></i>`).join('');
+    const el = h(`
+      <section class="screen scrim" aria-label="Choose your kart">
+        <div class="panel picker">
+          <h2>Choose your kart</h2>
+          <div class="vcards">
+            ${VEHICLES.map(v => `
+              <button class="vcard" data-v="${v.id}" aria-pressed="${v.id === profile.vehicle}">
+                <img alt="" width="280" height="170" />
+                <span class="vname">${v.name}</span>
+                <span class="vblurb">${v.blurb}</span>
+                <span class="stats">
+                  <span>Top speed</span><span class="pips">${pips(v.speed)}</span>
+                  <span>Acceleration</span><span class="pips">${pips(v.accel)}</span>
+                  <span>Grip</span><span class="pips">${pips(v.grip)}</span>
+                </span>
+              </button>`).join('')}
+          </div>
+          <div class="pickrow">
+            <div class="colours" role="group" aria-label="Colour">
+              ${KARTS.map(k => `<button class="colour" data-k="${k.id}" aria-pressed="${k.id === profile.kart}" aria-label="${k.name}" title="${k.name}" style="background:${hex(k.body)};color:${hex(k.accent)}">${k.number}</button>`).join('')}
+            </div>
+            <div class="actions"><button class="btn" data-a="back">Back</button><button class="btn primary" data-a="go">Race!</button></div>
+          </div>
+        </div>
+      </section>`);
+    const paint = () => { const t = o.thumbs(profile.kart); el.querySelectorAll<HTMLElement>('.vcard').forEach(c => { c.querySelector('img')!.src = t[c.dataset.v as VehicleId]; }); };
+    el.querySelectorAll<HTMLElement>('.vcard').forEach(c => c.addEventListener('click', () => {
+      if (profile.vehicle === c.dataset.v) { o.onGo(profile); return; } // choosing the chosen one again races
+      profile.vehicle = c.dataset.v as VehicleId;
+      el.querySelectorAll('.vcard').forEach(x => x.setAttribute('aria-pressed', String(x === c)));
+    }));
+    el.querySelectorAll<HTMLElement>('.colour').forEach(c => c.addEventListener('click', () => {
+      profile.kart = c.dataset.k!;
+      el.querySelectorAll('.colour').forEach(x => x.setAttribute('aria-pressed', String(x === c)));
+      paint();
+    }));
+    el.querySelector('[data-a=go]')!.addEventListener('click', () => o.onGo(profile));
+    el.querySelector('[data-a=back]')!.addEventListener('click', o.onBack);
+    this.show(el, o.onBack, false);
+    paint();
+    if (!document.documentElement.classList.contains('touch')) requestAnimationFrame(() => el.querySelector<HTMLElement>(`.vcard[data-v="${profile.vehicle}"]`)?.focus({ preventScroll: true }));
   }
 
   help(onBack: () => void) {
@@ -229,7 +267,7 @@ export class UI {
             <div class="actions" style="margin-top:var(--s2)">
               <button class="btn primary" data-a="share" autofocus>Share my time</button>
               <button class="btn" data-a="again">Race again</button>
-              <button class="btn" data-a="garage">Garage</button>
+              <button class="btn" data-a="garage">Change kart</button>
             </div>
           </div>
         </div>

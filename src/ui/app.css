@@ -151,7 +151,9 @@ kbd { display: inline-block; min-width: 26px; text-align: center; font: 700 13px
   .results .total { font-size: 64px; }
 }
 
-/* Ride picker */
+/* Kart picker */
+.pickrow { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--s3); margin-top: var(--s4); }
+.pickrow .actions { margin: 0; }
 .panel.picker { max-width: min(96vw, 980px); }
 .vcards { display: grid; grid-template-columns: repeat(3, 1fr); gap: var(--s4); }
 .vcard { appearance: none; display: grid; gap: var(--s2); align-content: start; padding: var(--s3) var(--s3) var(--s4); border: var(--outline); border-radius: var(--r-panel); background: var(--paper); color: var(--ink); box-shadow: var(--bevel); cursor: pointer; text-align: left; font: inherit; outline: none; transition: transform 120ms var(--ease-out), background-color 160ms; }
@@ -253,7 +255,7 @@ html.touch .hud .speed-num { text-align: center; font-size: 26px; }
   .checker { height: 16px; background-size: 16px 16px; }
   .laps li { padding: 4px 10px; font-size: 15px; }
   .vcards { grid-template-columns: repeat(3, 1fr) !important; gap: 10px; }
-  .vcard img { display: block !important; aspect-ratio: 28 / 12; object-fit: cover; }
+  .vcard img { display: block !important; aspect-ratio: 28 / 12; object-fit: contain; }
   .vcard .vblurb { display: none; }
   .vcard .vname { font-size: 20px; }
   .vcard .stats { font-size: 11px; gap: 3px 8px; }

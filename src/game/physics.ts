@@ -1,5 +1,6 @@
 import { Surface, type Track } from './track';
 import type { Colliders, Hit } from './collision';
+import { VEHICLES, type Vehicle } from './vehicles';
 
 export const DT = 1 / 120;
 export const KART_RADIUS = 1.1;
@@ -49,6 +50,9 @@ export class Kart {
   boostTime = 0;
   /** scales top speed: how rivals keep the race close (always 1 for the player) */
   topMul = 1;
+  /** extra grip and pull, for a rival that has to catch up */
+  help = 1;
+  vehicle: Vehicle = VEHICLES[0];
   /** spinning out after an energy ball: seconds left, how long it lasts, and seconds until it can happen again */
   stun = 0; stunFor = 1; safe = 0;
   boostMul = 1;
@@ -91,7 +95,11 @@ export class Kart {
     if (this.stun > 0) { this.stun -= DT; c = SPUN; const k = Math.exp(-1.25 * DT); this.vx *= k; this.vz *= k; }
     this.surface = track.surfaceAt(this.x, this.z);
     const base = SURFACES[this.surface];
-    const sp = base;
+    const v = this.vehicle, off = this.surface === Surface.Grass || this.surface === Surface.Gravel;
+    const sp = {
+      top: base.top * (1 + (v.speed - 4) * 0.04) * (off ? v.offroad : 1), accel: base.accel * (1 + (v.accel - 4) * 0.16) * this.help,
+      grip: base.grip * (1 + (v.grip - 4) * 0.14) * this.help, drag: base.drag * (off && v.offroad > 1 ? 0.5 : 1),
+    };
     const onDirt = this.surface === Surface.Gravel;
     const fx = Math.cos(this.heading), fz = Math.sin(this.heading);
     const rx = -fz, rz = fx;
@@ -102,7 +110,7 @@ export class Kart {
     if (this.boostTime > 0) this.boostTime -= DT;
     const boosting = this.boostTime > 0;
     const strong = boosting && this.boostMul >= TUNE.strong; // pads shrug off the grass
-    const top = (strong ? SURFACES[Surface.Asphalt].top : sp.top) * (boosting ? this.boostMul : 1) * this.topMul;
+    const top = (strong ? Math.max(sp.top, SURFACES[Surface.Asphalt].top) : sp.top) * (boosting ? this.boostMul : 1) * this.topMul;
 
     // longitudinal
     if (c.throttle > 0) {
@@ -131,7 +139,7 @@ export class Kart {
     }
     if (this.drifting) {
       // charge only while steering into the drift
-      if (c.steer * this.driftDir > 0.1) this.driftTime += DT * (this.surface === Surface.Grass ? 0.3 : onDirt ? TUNE.dirtChargeMul : 1);
+      if (c.steer * this.driftDir > 0.1) this.driftTime += DT * v.charge * (this.surface === Surface.Grass ? 0.3 : onDirt ? TUNE.dirtChargeMul : 1);
     }
 
     // steering
@@ -147,7 +155,7 @@ export class Kart {
     const powerSlide = onDirt && !this.drifting && Math.abs(c.steer) > 0.55 && vF > TUNE.dirtSlideMinSpeed;
     if (onDirt) rate *= TUNE.dirtTurnMul;
     this.steerVis += (steer - this.steerVis) * Math.min(1, DT * 12);
-    this.heading += steer * rate * speedFactor * Math.sign(vF || 1) * DT;
+    this.heading += steer * rate * v.turn * speedFactor * Math.sign(vF || 1) * DT;
 
     // lateral grip
     let grip = sp.grip * (this.drifting ? TUNE.driftGripFactor : 1);

@@ -11,7 +11,7 @@ Roads, islands, footpaths, building outlines, car parks, ponds and fences sit at
 - Hand-placed details (fences, hedges, bins, letterboxes, a neighbour's boat, lamps) are in `src/game/layout.ts` and `src/world/props.ts`.
 
 ## Landmarks
-Josh's house with the navy SUV in the drive, the arch, and a "Josh's Pit Lane" board on the lawn. Borman Road's hatched median, white retirement-village wall and magnolias. The planted roundabout. The school's long white front with orange frames and yellow panels, drop-off canopy on slanting posts, silver arch, bike-shed mural, red crossings and flax beds. The shops. The picket fence on the McCorquindale corner, and the wetland.
+Josh's house with the navy SUV in the drive, the arch. Borman Road's hatched median, white retirement-village wall and magnolias. The planted roundabout. The school's long white front with orange frames and yellow panels, drop-off canopy on slanting posts, silver arch, bike-shed mural, red crossings and flax beds. The shops. The picket fence on the McCorquindale corner, and the wetland.
 
 ## Names
 Shop names are jokes with invented lettering. Street names and the school's name are real because they are the place; the school's logo is not used. No house numbers.
