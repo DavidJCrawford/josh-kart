@@ -1,0 +1,26 @@
+/* Design tokens. Documented in spec/DESIGN.md: change both together. */
+:root {
+  --ink: oklch(24% 0.06 265);
+  --ink-soft: oklch(40% 0.05 265);
+  --paper: oklch(98.5% 0.006 250);
+  --paper-dim: oklch(93% 0.012 250);
+  --red: oklch(62% 0.22 28);
+  --red-deep: oklch(47% 0.19 28);
+  --yellow: oklch(88% 0.17 95);
+  --yellow-deep: oklch(70% 0.16 78);
+  --blue: oklch(64% 0.16 250);
+  --blue-deep: oklch(48% 0.16 255);
+  --green: oklch(74% 0.19 150);
+  --orange: oklch(75% 0.17 55);
+  --pink: oklch(72% 0.17 350);
+
+  --font-display: 'Bricolage Grotesque Variable', 'Arial Black', system-ui, sans-serif;
+  --font-ui: 'Figtree Variable', system-ui, sans-serif;
+
+  --s1: 4px; --s2: 8px; --s3: 12px; --s4: 16px; --s5: 24px; --s6: 32px; --s7: 48px; --s8: 64px;
+  --r-chip: 10px; --r-btn: 16px; --r-panel: 24px;
+  --outline: 3px solid var(--ink);
+  --bevel: inset 0 -4px 0 rgb(0 0 0 / 0.18);
+  --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+  --ease-pop: cubic-bezier(0.34, 1.56, 0.64, 1);
+}
