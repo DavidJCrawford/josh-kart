@@ -1,5 +1,9 @@
 # Log
 
+## 2026-12-26
+
+* **Update**: ADR-007, single crystals instead of rows of presents.
+
 ## 2026-12-25
 
 * **Creation**: knowledge base started from Innovation Kart's, rewritten for Flagstaff (site, map data, kart physics, car models).

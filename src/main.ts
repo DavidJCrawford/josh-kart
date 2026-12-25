@@ -453,9 +453,9 @@ function stepRivals() {
   if (race.phase === 'racing') boosts.step(racers, standing, {
     pad: r => { if (r === me) sfx.boost(); },
     draft: r => { if (r === me) { sfx.boost(); hud?.banner('Slipstream!', false, 900); } },
-    present: (r, x, z) => {
-      for (let i = 0; i < 14; i++) particles.emit(x, 1, z, (Math.random() - 0.5) * 9, 2 + Math.random() * 4, (Math.random() - 0.5) * 9, [0xffd23f, 0xe0312e, 0x2f7fe0, 0xffffff][i % 4], 0.35, 0.6, 0);
-      if (r === me) sfx.present();
+    crystal: (r, x, z) => {
+      for (let i = 0; i < 14; i++) particles.emit(x, 1, z, (Math.random() - 0.5) * 9, 2 + Math.random() * 4, (Math.random() - 0.5) * 9, [0xa64dff, 0x6a2bff, 0xe3b8ff, 0xffffff][i % 4], 0.35, 0.6, 0);
+      if (r === me) sfx.crystal();
     },
   });
 }

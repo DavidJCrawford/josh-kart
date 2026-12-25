@@ -12,8 +12,9 @@
 ## Faster, with rivals
 - [x] Quicker kart: 148 km/h on the flat, stronger brakes and steering
 - [x] Two computer-driven karts to race against, and a standing
-- [x] Boost pads, presents, slipstreams
+- [x] Boost pads, slipstreams
 - [x] Energy balls to fire at other karts, and rivals that shoot back
+- [x] Single floating crystals to collect them from
 - [x] Tougher rivals
 
 ## Ideas

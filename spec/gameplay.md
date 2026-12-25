@@ -30,7 +30,7 @@ Karts bump each other apart. Only an energy ball spins one out.
 Pads also carry the kart over grass without slowing. A weaker boost never cancels a stronger one. Boosting karts shoot flames.
 
 ## Energy balls
-Presents (6 rows of 3) hold energy balls: one for the leader, two for 2nd, three for 3rd. Each kart can take from the same present. Fire with E, Enter, LB or the glowing button.
+Violet crystals float over the road at six spots round the lap, one at each, slowly turning above a pool of light. They hold energy balls: one for the leader, two for 2nd, three for 3rd. Each kart can collect from the same crystal, which shows again after about a second. Fire with E, Enter, LB or the glowing button.
 
 - A ball chases the nearest kart up to 95 m ahead, or up to 45 m behind if nobody is in front. It follows the road round bends.
 - A hit bursts in a shock wave and spins the kart out for about a second. That kart is then safe for a while: 7 s for a rival, 11 s for the player.
